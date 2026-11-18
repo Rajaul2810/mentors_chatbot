@@ -89,7 +89,34 @@ export function resolveMistakePairs(
   return parseLegacyMistakePairs(legacy);
 }
 
-export function mapSubmissionToAssessment(submission: any): AssessmentData {
+export type WritingSubmissionPayload = {
+  score?: Partial<AssessmentData["score"]> | null;
+  detailedFeedback?: Partial<AssessmentData["detailedFeedback"]> | null;
+  feedback?: string | null;
+  AiSuggestions?: string | null;
+  AiMotivation?: string | null;
+  AiGenerateWriting?: string | null;
+  TotalVocabularyError?: string | null;
+  TotalSentenceError?: string | null;
+  TotalGrammerError?: string | null;
+  ReWriteImprovementVersion?: string | null;
+  ReWriteCorrectWords?: string | null;
+  ReWriteCorrectSentences?: string | null;
+  wordMistakes?: MistakePair[] | null;
+  sentenceMistakes?: MistakePair[] | null;
+  topPriorities?: string[] | null;
+  nextFocus?: NextFocus | null;
+  topic?: string | null;
+  content?: string | null;
+  question?: string | null;
+  answer?: string | null;
+  topicRelevance?: AssessmentData["topicRelevance"] | null;
+  topicMismatchReason?: string | null;
+};
+
+export function mapSubmissionToAssessment(
+  submission: WritingSubmissionPayload
+): AssessmentData {
   const score = submission?.score || {};
   const detailed = submission?.detailedFeedback || {};
 
