@@ -190,24 +190,27 @@ const IELTSSpeaking = () => {
   //console.log('process.env.BACKEND_URL', process.env.NEXT_PUBLIC_BACKEND_URL);
 
   useEffect(() => {
+    if (!userInfo?.phone) return;
+
+    let cancelled = false;
+
     const fetchQuestion = async () => {
-      if (!userInfo) return; // Don't fetch if no user info
-    
       try {
+        setQuestion(null);
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/speaking/question`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            mysqlUserId: Number(userInfo.phone), // Using phone as mysqlUserId
+            mysqlUserId: Number(userInfo.phone),
             name: userInfo.name,
             email: userInfo.email,
             phone: userInfo.phone
           })
         });
         const data = await response.json();
-        //console.log('speaking question', data);
+        if (cancelled) return;
         if (data.question) {
           setQuestion(data.question);
         } else {
@@ -216,7 +219,7 @@ const IELTSSpeaking = () => {
         }
       } catch (error) {
         console.error('Error fetching question:', error);
-        setQuestion(null);
+        if (!cancelled) setQuestion(null);
       }
     };
 
@@ -231,11 +234,13 @@ const IELTSSpeaking = () => {
       }
     };
 
-    if (userInfo) {
-      fetchQuestion();
-      checkDailySubmissions();
-    }
-  }, [userInfo]);
+    fetchQuestion();
+    checkDailySubmissions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userInfo?.phone, userInfo?.name, userInfo?.email]);
 
   const handleSubmit = async () => {
     if (!userInfo) {
@@ -391,7 +396,7 @@ const IELTSSpeaking = () => {
             </span>
           </div>
 
-          <WritingProgess ieltsModule="speaking" />
+          <WritingProgess ieltsModule="speaking" userInfo={userInfo} />
 
           <div className="bg-background border border-border rounded-xl p-4 mb-6">
             <h2 className="text-sm font-semibold text-foreground mb-2">Notes</h2>

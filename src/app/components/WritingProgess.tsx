@@ -20,19 +20,25 @@ interface SpeakingProgressData {
     speakingTotalSubmissions: number;
 }
 
-const WritingProgess = ({ ieltsModule }: { ieltsModule: string }) => {
-    const [user, setUser] = useState<UserInfo>({
-        name: '',
-        email: '',
-        phone: ''
-    });
+type Props = {
+    ieltsModule: string;
+    userInfo?: UserInfo | null;
+};
+
+const emptyUser: UserInfo = { name: '', email: '', phone: '' };
+
+const WritingProgess = ({ ieltsModule, userInfo = null }: Props) => {
+    const [storedUser, setStoredUser] = useState<UserInfo>(emptyUser);
 
     useEffect(() => {
+        if (userInfo?.phone) return;
         const storedUserInfo = localStorage.getItem('userInfo');
         if (storedUserInfo) {
-            setUser(JSON.parse(storedUserInfo));
+            setStoredUser(JSON.parse(storedUserInfo));
         }
-    }, []);
+    }, [userInfo]);
+
+    const user = userInfo?.phone ? userInfo : storedUser;
 
     const [WritingProgressData, setWritingProgressData] = useState<WritingProgressData>({
         averageScore: 0,
@@ -49,6 +55,8 @@ const WritingProgess = ({ ieltsModule }: { ieltsModule: string }) => {
     useEffect(() => {
         if (!user?.phone) return;
 
+        let cancelled = false;
+
         if (ieltsModule === 'writing') {
             const fetchWritingProgress = async () => {
                 try {
@@ -59,8 +67,9 @@ const WritingProgess = ({ ieltsModule }: { ieltsModule: string }) => {
                         },
                         body: JSON.stringify({ mysqlUserId: Number(user.phone), name: user.name, email: user.email, phone: user.phone })
                     })
-                    if (!response.ok) return;
+                    if (!response.ok || cancelled) return;
                     const data = await response.json();
+                    if (cancelled) return;
                     setWritingProgressData({
                         averageScore: data.averageScore || 0,
                         writingLevel: data.writingLevel || 'Beginner',
@@ -83,8 +92,9 @@ const WritingProgess = ({ ieltsModule }: { ieltsModule: string }) => {
                         },
                         body: JSON.stringify({ mysqlUserId: Number(user.phone), name: user.name, email: user.email, phone: user.phone })
                     })
-                    if (!response.ok) return;
+                    if (!response.ok || cancelled) return;
                     const data = await response.json();
+                    if (cancelled) return;
                     setSpeakingProgressData({
                         speakingAverageScore: data.speakingAverageScore || 0,
                         speakingLevel: data.speakingLevel || 'Beginner',
@@ -96,7 +106,11 @@ const WritingProgess = ({ ieltsModule }: { ieltsModule: string }) => {
             }
             fetchSpeakingProgress();
         }
-    }, [user, ieltsModule]);
+
+        return () => {
+            cancelled = true;
+        };
+    }, [user?.phone, user?.name, user?.email, ieltsModule]);
 
     const criterionKeys = Object.keys(WritingProgressData.criterionAverages || {}) as CriterionKey[];
     const hasCriterionTrend = ieltsModule === 'writing' && criterionKeys.length > 0;
@@ -107,7 +121,7 @@ const WritingProgess = ({ ieltsModule }: { ieltsModule: string }) => {
                 <div className="flex items-center justify-center gap-1 bg-writing-soft border border-border rounded-xl py-2.5 px-2 md:px-4">
                     <span className="text-muted text-xs sm:text-sm">Level:</span>
                     <span className="text-foreground text-xs sm:text-sm font-bold">
-                        {ieltsModule === 'writing' ? WritingProgressData.writingLevel : SpeakingProgressData.speakingLevel}
+                        {ieltsModule === 'writing' ? WritingProgressData.writingLevel || '—' : SpeakingProgressData.speakingLevel || '—'}
                     </span>
                 </div>
                 <div className="flex items-center justify-center gap-1 bg-listening-soft border border-border rounded-xl py-2.5 px-2 md:px-4">

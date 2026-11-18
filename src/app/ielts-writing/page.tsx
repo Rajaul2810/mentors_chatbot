@@ -51,24 +51,27 @@ const IELTSWriting = () => {
   };
 
   useEffect(() => {
-    const fetchQuestion = async () => {
-      if (!userInfo) return; // Don't fetch if no user info
+    if (!userInfo?.phone) return;
 
+    let cancelled = false;
+
+    const fetchQuestion = async () => {
       try {
+        setQuestion(null);
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/writing/question`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            mysqlUserId: Number(userInfo.phone), // Using phone as mysqlUserId
+            mysqlUserId: Number(userInfo.phone),
             name: userInfo.name,
             email: userInfo.email,
             phone: userInfo.phone
           })
         });
         const data = await response.json();
-        console.log(data);
+        if (cancelled) return;
         if (data.question) {
           setQuestion(data.question);
         } else {
@@ -77,7 +80,7 @@ const IELTSWriting = () => {
         }
       } catch (error) {
         console.error('Error fetching question:', error);
-        setQuestion(null);
+        if (!cancelled) setQuestion(null);
       }
     };
 
@@ -92,11 +95,13 @@ const IELTSWriting = () => {
       }
     };
 
-    if (userInfo) {
-      fetchQuestion();
-      checkDailySubmissions();
-    }
-  }, [userInfo]);
+    fetchQuestion();
+    checkDailySubmissions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userInfo?.phone, userInfo?.name, userInfo?.email]);
 
   const handleSubmit = async () => {
     if (!userInfo) {
@@ -230,9 +235,10 @@ const IELTSWriting = () => {
             </span>
           </div>
 
-          <WritingProgess ieltsModule="writing" />
+          <WritingProgess ieltsModule="writing" userInfo={userInfo} />
 
           <WritingHistory
+            key={userInfo?.phone || 'guest'}
             userInfo={userInfo}
             onOpenSubmission={(data) => {
               setResponse(data);
