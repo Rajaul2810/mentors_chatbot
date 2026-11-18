@@ -1,26 +1,118 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #eef2f7;
+  --foreground: #0b1f33;
+  --muted: #3d5a73;
+  --surface: #ffffff;
+  --border: #c5d0dc;
+  --primary: #154f9c;
+  --primary-hover: #113f7c;
+  --primary-soft: #dbe8f8;
+  --accent: #9a3412;
+  --accent-soft: #ffedd5;
+  --listening: #0369a1;
+  --listening-soft: #e0f2fe;
+  --reading: #0f766e;
+  --reading-soft: #ccfbf1;
+  --writing: #154f9c;
+  --writing-soft: #dbe8f8;
+  --speaking: #c2410c;
+  --speaking-soft: #ffedd5;
+  --live: #065f46;
+  --live-soft: #a7f3d0;
+  --soon: #475569;
+  --soon-soft: #e2e8f0;
+  --shadow-sm: 0 1px 3px rgba(11, 31, 51, 0.07);
+  --shadow-md: 0 10px 28px rgba(11, 31, 51, 0.1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-listening: var(--listening);
+  --color-listening-soft: var(--listening-soft);
+  --color-reading: var(--reading);
+  --color-reading-soft: var(--reading-soft);
+  --color-writing: var(--writing);
+  --color-writing-soft: var(--writing-soft);
+  --color-speaking: var(--speaking);
+  --color-speaking-soft: var(--speaking-soft);
+  --color-live: var(--live);
+  --color-live-soft: var(--live-soft);
+  --color-soon: var(--soon);
+  --color-soon-soft: var(--soon-soft);
+  --font-sans: var(--font-dm-sans);
+  --font-display: var(--font-fraunces);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes score-ring {
+  from {
+    stroke-dashoffset: 339.3;
+  }
+  to {
+    stroke-dashoffset: 56.6;
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.55s ease-out both;
+}
+
+.animate-fade-up-delay {
+  animation: fade-up 0.55s ease-out 0.1s both;
+}
+
+.animate-fade-up-delay-2 {
+  animation: fade-up 0.55s ease-out 0.2s both;
+}
+
+.animate-score-ring {
+  animation: score-ring 1.2s ease-out 0.3s both;
+}
+
+.animate-bar-grow {
+  transform-origin: left center;
+  animation: bar-grow 0.8s ease-out both;
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(21, 79, 156, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 79, 156, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
 }

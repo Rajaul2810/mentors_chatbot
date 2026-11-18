@@ -106,20 +106,18 @@ const SpeakingResult: React.FC<{ data: AssessmentData }> = ({ data }) => {
           </div>
         </div>
       </div>
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl p-6 border border-blue-100 dark:border-blue-900 relative overflow-hidden">
-
-        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 rounded-bl-full" />
+      <div className="bg-surface rounded-xl shadow-[var(--shadow-sm)] p-6 border border-border relative overflow-hidden">
 
         <div className="relative">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-6">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg">
-                <FaTrophy className="text-2xl text-blue-600 dark:text-blue-400" />
+              <div className="p-3 bg-primary-soft rounded-lg">
+                <FaTrophy className="text-2xl text-primary" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Overall Predicted Score</h2>
+              <h2 className="text-2xl font-bold text-foreground">Overall Predicted Score</h2>
             </div>
 
-            <div className={`text-5xl font-bold ${getScoreColor(data?.score?.overallBandScore)} bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 p-4 rounded-xl`}>
+            <div className={`text-5xl font-bold ${getScoreColor(data?.score?.overallBandScore)} bg-background border border-border p-4 rounded-xl`}>
               {data?.score?.overallBandScore ?? 'N/A'}
             </div>
           </div>

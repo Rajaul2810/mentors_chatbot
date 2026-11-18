@@ -1,207 +1,402 @@
-import React from 'react';
-import { FaChartBar, FaLink, FaBook, FaSpellCheck, FaTrophy, FaLightbulb, FaArrowUp, FaExclamationTriangle, FaExclamationCircle } from 'react-icons/fa';
-interface AssessmentCriteria {
-  score: number;
-}
+"use client";
 
-interface AssessmentData {
-  detailedFeedback: {
-    taskAchievement: AssessmentCriteria;
-    coherenceAndCohesion: AssessmentCriteria;
-    lexicalResource: AssessmentCriteria;
-    grammaticalRangeAndAccuracy: AssessmentCriteria;
-  };
-  score: {
-    overallBandScore: number;
-    taskAchievement: number;
-    coherenceAndCohesion: number;
-    lexicalResource: number;
-    grammaticalRangeAndAccuracy: number;
-  };
-  feedback: string;
-  AiSuggestions: string;
-  AiMotivation: string;
-  AiGenerateWriting: string;
-  TotalVocabularyError: string;
-  TotalSentenceError: string;
-  TotalGrammerError: string;
-  ReWriteImprovementVersion: string;
-  ReWriteCorrectWords: string;
-  ReWriteCorrectSentences: string;
-  topic: string;
-  content: string;
-}
+import React, { useMemo, useState } from "react";
+import {
+  LuTrophy,
+  LuLightbulb,
+  LuTarget,
+  LuChevronDown,
+  LuBookOpen,
+} from "react-icons/lu";
+import MistakeAndCorrect from "./MistakeAndCorrect";
+import {
+  AssessmentData,
+  CRITERION_LABELS,
+  CriterionKey,
+  getWeakestCriterion,
+  resolveMistakePairs,
+} from "../lib/writingFeedback";
+
+const criteriaOrder: CriterionKey[] = [
+  "taskAchievement",
+  "coherenceAndCohesion",
+  "lexicalResource",
+  "grammaticalRangeAndAccuracy",
+];
 
 const AssessmentResult: React.FC<{ data: AssessmentData }> = ({ data }) => {
-  console.log('data s', data);
+  const [showImproved, setShowImproved] = useState(true);
+  const [openCriterion, setOpenCriterion] = useState<CriterionKey | null>(
+    "taskAchievement"
+  );
+
   const getScoreColor = (score: number | undefined): string => {
-    if (!score) return 'text-gray-600';
-    if (score >= 7) return 'text-green-600';
-    if (score >= 5) return 'text-yellow-600';
-    return 'text-red-600';
+    if (!score) return "text-muted";
+    if (score >= 7) return "text-live";
+    if (score >= 5.5) return "text-accent";
+    return "text-red-600";
   };
 
+  const wordPairs = useMemo(
+    () => resolveMistakePairs(data.wordMistakes, data.ReWriteCorrectWords),
+    [data.wordMistakes, data.ReWriteCorrectWords]
+  );
 
+  const sentencePairs = useMemo(
+    () =>
+      resolveMistakePairs(data.sentenceMistakes, data.ReWriteCorrectSentences),
+    [data.sentenceMistakes, data.ReWriteCorrectSentences]
+  );
+
+  const weakest = getWeakestCriterion(data.score);
+  const nextFocus = data.nextFocus || {
+    criterion: weakest,
+    action: `Focus on ${CRITERION_LABELS[weakest]} in your next rewrite.`,
+    practiceTip: "Rewrite one paragraph targeting only this criterion.",
+  };
+
+  const priorities =
+    data.topPriorities && data.topPriorities.length
+      ? data.topPriorities.slice(0, 3)
+      : [
+          "Check you answered every part of the question.",
+          "Link ideas clearly between sentences.",
+          "Fix the top grammar and vocabulary mistakes below.",
+        ];
+
+  const aiPercent = Number(String(data.AiGenerateWriting || "0").replace("%", ""));
+  const aiFlagged = Number.isFinite(aiPercent) && aiPercent > 10;
+  const questionText = data.question || data.topic || "";
+  const answerText = data.answer || data.content || "";
+  const topicRelevance = data.topicRelevance || "on-topic";
+  const isOffTopic = topicRelevance === "off-topic";
+  const isPartialTopic = topicRelevance === "partially-related";
 
   return (
-    <div className="space-y-6">
-      <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-6">
-        <div className="space-y-4">
-          <div>
-            <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-2">Question</h3>
-            <p className="text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-600">
-              {data?.topic}
-            </p>
+    <div className="space-y-5">
+      {(isOffTopic || isPartialTopic) && (
+        <div
+          className={`border-2 rounded-2xl p-4 ${
+            isOffTopic
+              ? "bg-red-50 border-red-200 text-red-800"
+              : "bg-amber-50 border-amber-200 text-amber-900"
+          }`}
+        >
+          <p className="text-sm font-bold">
+            {isOffTopic
+              ? "Off-topic answer — Task Achievement capped"
+              : "Partially related to the question"}
+          </p>
+          <p className="text-sm mt-1 font-medium">
+            {data.topicMismatchReason ||
+              (questionText
+                ? `Your writing did not fully match the question: "${questionText}".`
+                : "Your writing did not fully match the asked question.")}
+          </p>
+        </div>
+      )}
+
+      {/* Overall + criteria */}
+      <div className="bg-surface border-2 border-border rounded-2xl p-5 sm:p-6 shadow-[var(--shadow-sm)]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div className="flex items-center gap-3">
+            <div className="p-3 bg-primary-soft rounded-xl">
+              <LuTrophy className="text-2xl text-primary" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-foreground">
+                Overall predicted band
+              </h2>
+              <p className="text-sm text-muted font-medium">
+                Based on four IELTS writing criteria
+              </p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-2">Your Answer</h3>
-            <p className="text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-600 whitespace-pre-wrap">
-              {data?.content}
-            </p>
+          <div
+            className={`text-5xl font-bold tabular-nums ${getScoreColor(
+              data.score?.overallBandScore
+            )} bg-background border-2 border-border px-5 py-3 rounded-xl`}
+          >
+            {data.score?.overallBandScore?.toFixed?.(1) ??
+              data.score?.overallBandScore ??
+              "N/A"}
           </div>
         </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          {criteriaOrder.map((key) => {
+            const value = data.score?.[key] ?? 0;
+            const width = `${Math.max(8, (value / 9) * 100)}%`;
+            return (
+              <div
+                key={key}
+                className="bg-background border border-border rounded-xl p-3"
+              >
+                <div className="flex items-center justify-between mb-2 gap-2">
+                  <span className="text-[12px] sm:text-[13px] font-semibold text-foreground">
+                    {CRITERION_LABELS[key]}
+                  </span>
+                  <span
+                    className={`text-sm font-bold tabular-nums ${getScoreColor(
+                      value
+                    )}`}
+                  >
+                    {Number(value).toFixed(1)}
+                  </span>
+                </div>
+                <div className="h-2 rounded-full bg-surface border border-border overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-primary"
+                    style={{ width }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl p-6 border border-blue-100 dark:border-blue-900 relative overflow-hidden">
 
-        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 rounded-bl-full" />
+      {/* Next focus + priorities */}
+      <div className="bg-primary-soft border-2 border-primary/20 rounded-2xl p-5">
+        <div className="flex items-start gap-3 mb-4">
+          <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
+            <LuTarget className="text-lg" />
+          </div>
+          <div>
+            <p className="text-[12px] font-bold uppercase tracking-wide text-primary mb-1">
+              Next focus
+            </p>
+            <h3 className="text-base font-bold text-foreground mb-1">
+              {CRITERION_LABELS[
+                (nextFocus.criterion as CriterionKey) in CRITERION_LABELS
+                  ? (nextFocus.criterion as CriterionKey)
+                  : weakest
+              ]}
+            </h3>
+            <p className="text-[14px] text-foreground font-medium">
+              {nextFocus.action}
+            </p>
+            {nextFocus.practiceTip && (
+              <p className="text-[13px] text-muted mt-1 font-medium">
+                Practice: {nextFocus.practiceTip}
+              </p>
+            )}
+          </div>
+        </div>
+        <div>
+          <p className="text-[12px] font-bold uppercase tracking-wide text-primary mb-2">
+            Top priorities
+          </p>
+          <ul className="space-y-1.5">
+            {priorities.map((tip, i) => (
+              <li
+                key={i}
+                className="text-[14px] text-foreground font-medium flex gap-2"
+              >
+                <span className="text-primary font-bold">{i + 1}.</span>
+                <span>{tip}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
 
-        <div className="relative">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-6">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg">
-                <FaTrophy className="text-2xl text-blue-600 dark:text-blue-400" />
-              </div>
-              <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Overall Predicted Score</h2>
-            </div>
+      {/* Mistakes */}
+      <MistakeAndCorrect title="Word mistakes" pairs={wordPairs} />
+      <MistakeAndCorrect title="Sentence mistakes" pairs={sentencePairs} />
 
-            <div className={`text-5xl font-bold ${getScoreColor(data?.score?.overallBandScore)} bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 p-4 rounded-xl`}>
-              {data?.score?.overallBandScore ?? 'N/A'}
+      {/* Side by side */}
+      <div className="bg-surface border-2 border-border rounded-2xl p-5 shadow-[var(--shadow-sm)]">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2">
+            <LuBookOpen className="text-primary text-xl" />
+            <h3 className="text-lg font-bold text-foreground">
+              Your answer vs improved version
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowImproved((v) => !v)}
+            className="text-[13px] font-bold text-primary"
+          >
+            {showImproved ? "Hide improved" : "Show improved"}
+          </button>
+        </div>
+        <div
+          className={`grid gap-4 ${
+            showImproved ? "lg:grid-cols-2" : "grid-cols-1"
+          }`}
+        >
+          <div>
+            <p className="text-[12px] font-bold uppercase tracking-wide text-muted mb-2">
+              Your answer
+            </p>
+            <div className="bg-background border border-border rounded-xl p-4 text-[14px] text-foreground whitespace-pre-wrap leading-relaxed max-h-80 overflow-y-auto">
+              {answerText || "—"}
             </div>
           </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-            <div className="bg-gray-50 dark:bg-gray-700/50 p-3 rounded-lg">
-              <div className="flex items-center gap-2 mb-1">
-                <FaChartBar className="text-blue-500" />
-                <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Total Vocabulary Error</span>
-              </div>
-              <div className="text-xl font-bold text-gray-800 dark:text-white">{data?.TotalVocabularyError}</div>
-            </div>
-
-            <div className="bg-gray-50 dark:bg-gray-700/50 p-3 rounded-lg">
-              <div className="flex items-center gap-2 mb-1">
-                <FaLink className="text-blue-500" />
-                <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Total Sentence Error</span>
-              </div>
-              <div className="text-xl font-bold text-gray-800 dark:text-white">{data?.TotalSentenceError}</div>
-            </div>
-
-            <div className="bg-gray-50 dark:bg-gray-700/50 p-3 rounded-lg">
-              <div className="flex items-center gap-2 mb-1">
-                <FaBook className="text-blue-500" />
-                <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Total Grammer Error</span>
-              </div>
-              <div className="text-xl font-bold text-gray-800 dark:text-white">{data?.TotalGrammerError}</div>
-            </div>
-
-            <div className={`bg-gray-50 dark:bg-gray-700/50 p-3 rounded-lg ${data?.AiGenerateWriting > '10%' ? 'bg-red-500' : 'bg-green-500'}`}>
-              <div className="flex items-center gap-2 mb-1">
-                <FaSpellCheck className="text-blue-500" />
-                <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Using AI</span>
-              </div>
-              <div className="text-xl font-bold text-gray-800 dark:text-white">{data?.AiGenerateWriting > '10%' ? 'Yes' : 'No'}</div>
-            </div>
-          </div>
-          {
-            data?.feedback && (
-              <div className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap my-2">{data?.feedback}</div>
-            )
-          }
-
-          {data?.ReWriteCorrectWords && data?.ReWriteCorrectSentences && (
-            <div className="px-4 py-8 space-y-8">
-              <div className="group relative overflow-hidden bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-red-100 dark:bg-red-800/20 rounded-full -mr-16 -mt-16 blur-2xl group-hover:blur-3xl transition-all duration-300"></div>
-                <div className="relative">
-
-                  <div>
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="p-2 bg-red-100 dark:bg-red-800/30 rounded-lg">
-                        <FaExclamationTriangle className="text-xl text-red-600 dark:text-red-400" />
-                      </div>
-                      <span className="text-xl font-bold text-gray-800 dark:text-white">Word Mistakes</span>
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 leading-8 p-3 rounded-lg border border-gray-200 dark:border-gray-600 whitespace-pre-wrap">
-                      {data?.ReWriteCorrectWords}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="group relative overflow-hidden bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-100 dark:bg-yellow-800/20 rounded-full -mr-16 -mt-16 blur-2xl group-hover:blur-3xl transition-all duration-300"></div>
-                <div className="relative">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-yellow-100 dark:bg-yellow-800/30 rounded-lg">
-                      <FaExclamationCircle className="text-xl text-yellow-600 dark:text-yellow-400" />
-                    </div>
-                    <span className="text-xl font-bold text-gray-800 dark:text-white">Sentence Mistakes</span>
-                  </div>
-                  <p className="text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 leading-8 p-3 rounded-lg border border-gray-200 dark:border-gray-600 whitespace-pre-wrap">
-                    {data?.ReWriteCorrectSentences}
-                  </p>
-                </div>
+          {showImproved && (
+            <div>
+              <p className="text-[12px] font-bold uppercase tracking-wide text-muted mb-2">
+                Improved version
+              </p>
+              <div className="bg-writing-soft/40 border border-writing/20 rounded-xl p-4 text-[14px] text-foreground whitespace-pre-wrap leading-relaxed max-h-80 overflow-y-auto">
+                {data.ReWriteImprovementVersion || "No improved version available."}
               </div>
             </div>
           )}
-
-          <div className="group relative overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 my-3">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-100 dark:bg-blue-800/20 rounded-full -mr-16 -mt-16 blur-2xl group-hover:blur-3xl transition-all duration-300"></div>
-            <div className="relative">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 bg-blue-100 dark:bg-blue-800/30 rounded-lg">
-                  <FaArrowUp className="text-xl text-blue-600 dark:text-blue-400" />
-                </div>
-                <span className="text-base font-semibold text-gray-700 dark:text-gray-200">Improved Version</span>
-              </div>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{data?.ReWriteImprovementVersion}</p>
-            </div>
-          </div>
-
-
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="group relative overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-100 dark:bg-blue-800/20 rounded-full -mr-16 -mt-16 blur-2xl group-hover:blur-3xl transition-all duration-300"></div>
-              <div className="relative">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 bg-blue-100 dark:bg-blue-800/30 rounded-lg">
-                    <FaLightbulb className="text-xl text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <span className="text-base font-semibold text-gray-700 dark:text-gray-200">Suggestions</span>
-                </div>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed">{data?.AiSuggestions}</p>
-              </div>
-            </div>
-
-            <div className="group relative overflow-hidden bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-purple-100 dark:bg-purple-800/20 rounded-full -mr-16 -mt-16 blur-2xl group-hover:blur-3xl transition-all duration-300"></div>
-              <div className="relative">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 bg-purple-100 dark:bg-purple-800/30 rounded-lg">
-                    <FaLightbulb className="text-xl text-purple-600 dark:text-purple-400" />
-                  </div>
-                  <span className="text-base font-semibold text-gray-700 dark:text-gray-200">Motivation</span>
-                </div>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed">{data?.AiMotivation}</p>
-              </div>
-            </div>
-          </div>
-
         </div>
+        {questionText && (
+          <p className="text-[13px] text-muted mt-4 font-medium">
+            Question: <span className="text-foreground">{questionText}</span>
+          </p>
+        )}
+      </div>
+
+      {/* Criterion accordion */}
+      <div className="bg-surface border-2 border-border rounded-2xl p-5 shadow-[var(--shadow-sm)] space-y-2">
+        <h3 className="text-lg font-bold text-foreground mb-3">
+          Criterion feedback
+        </h3>
+        {criteriaOrder.map((key) => {
+          const detail = data.detailedFeedback?.[key] || {};
+          const open = openCriterion === key;
+          return (
+            <div
+              key={key}
+              className="border border-border rounded-xl overflow-hidden"
+            >
+              <button
+                type="button"
+                onClick={() => setOpenCriterion(open ? null : key)}
+                className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-background text-left"
+              >
+                <span className="font-semibold text-foreground text-[14px]">
+                  {CRITERION_LABELS[key]}
+                </span>
+                <span className="flex items-center gap-2">
+                  <span
+                    className={`font-bold tabular-nums ${getScoreColor(
+                      data.score?.[key]
+                    )}`}
+                  >
+                    {Number(data.score?.[key] ?? 0).toFixed(1)}
+                  </span>
+                  <LuChevronDown
+                    className={`transition-transform ${open ? "rotate-180" : ""}`}
+                  />
+                </span>
+              </button>
+              {open && (
+                <div className="px-4 py-3 space-y-3 border-t border-border">
+                  {!!detail.strengths?.length && (
+                    <div>
+                      <p className="text-[12px] font-bold text-live mb-1">
+                        Strengths
+                      </p>
+                      <ul className="list-disc pl-4 text-[13px] text-foreground space-y-1">
+                        {detail.strengths.map((s, i) => (
+                          <li key={i}>{s}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {!!detail.weaknesses?.length && (
+                    <div>
+                      <p className="text-[12px] font-bold text-accent mb-1">
+                        Weaknesses
+                      </p>
+                      <ul className="list-disc pl-4 text-[13px] text-foreground space-y-1">
+                        {detail.weaknesses.map((s, i) => (
+                          <li key={i}>{s}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {!!detail.suggestions?.length && (
+                    <div>
+                      <p className="text-[12px] font-bold text-primary mb-1">
+                        Suggestions
+                      </p>
+                      <ul className="list-disc pl-4 text-[13px] text-foreground space-y-1">
+                        {detail.suggestions.map((s, i) => (
+                          <li key={i}>{s}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {!detail.strengths?.length &&
+                    !detail.weaknesses?.length &&
+                    !detail.suggestions?.length && (
+                      <p className="text-[13px] text-muted">
+                        Detailed notes were not available for this criterion.
+                      </p>
+                    )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Suggestions / motivation / stats */}
+      {(data.feedback || data.AiSuggestions || data.AiMotivation) && (
+        <div className="grid md:grid-cols-2 gap-4">
+          {(data.feedback || data.AiSuggestions) && (
+            <div className="bg-surface border-2 border-border rounded-2xl p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <LuLightbulb className="text-primary text-xl" />
+                <h3 className="font-bold text-foreground">Suggestions</h3>
+              </div>
+              {data.feedback && (
+                <p className="text-[14px] text-foreground whitespace-pre-wrap mb-3 leading-relaxed">
+                  {data.feedback}
+                </p>
+              )}
+              {data.AiSuggestions && (
+                <p className="text-[14px] text-muted whitespace-pre-wrap leading-relaxed">
+                  {data.AiSuggestions}
+                </p>
+              )}
+            </div>
+          )}
+          {data.AiMotivation && (
+            <div className="bg-surface border-2 border-border rounded-2xl p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <LuLightbulb className="text-accent text-xl" />
+                <h3 className="font-bold text-foreground">Motivation</h3>
+              </div>
+              <p className="text-[14px] text-foreground whitespace-pre-wrap leading-relaxed">
+                {data.AiMotivation}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[
+          { label: "Vocab errors", value: data.TotalVocabularyError },
+          { label: "Sentence errors", value: data.TotalSentenceError },
+          { label: "Grammar errors", value: data.TotalGrammerError },
+          {
+            label: "AI writing",
+            value: aiFlagged ? `Yes (${data.AiGenerateWriting})` : "No",
+          },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className="bg-background border border-border rounded-xl p-3"
+          >
+            <p className="text-[12px] font-semibold text-muted mb-1">
+              {item.label}
+            </p>
+            <p className="text-lg font-bold text-foreground">{item.value || "0"}</p>
+          </div>
+        ))}
       </div>
     </div>
   );
 };
 
-export default AssessmentResult; 
+export default AssessmentResult;

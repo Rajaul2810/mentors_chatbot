@@ -1,6 +1,8 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { FaArrowLeft, FaStop, FaMicrophone, FaPlay } from 'react-icons/fa';
+import { LuMic } from 'react-icons/lu';
 import WritingProgess from '../components/WritingProgess';
 import UserInfoModal from '../components/UserInfoModal';
 import SpeakingResult from '../components/SpeakingResult';
@@ -353,136 +355,162 @@ const IELTSSpeaking = () => {
   };
 
   return (
-    <div className="px-4 py-4 bg-blue-50">
+    <div className="min-h-screen bg-background px-4 py-6 sm:py-8">
       <UserInfoModal
         isOpen={showUserModal}
         onClose={() => setShowUserModal(false)}
         onSave={handleUserInfoSave}
       />
-      <div className="">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 mb-4">
+      <div className="max-w-4xl mx-auto">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary mb-4 transition-colors"
+        >
+          <FaArrowLeft className="text-xs" />
+          All modules
+        </Link>
 
-          <div className='my-1'>
-            <h1 className="text-2xl font-bold text-gray-600 text-center">Mentors&apos; Speaking Practice</h1>
-            <div className='text-gray-400 text-center'>Submissions left today: {getRemainingSubmissions()}</div>
+        <div className="bg-surface border border-border rounded-2xl shadow-[var(--shadow-sm)] p-5 sm:p-8 mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-speaking text-white flex items-center justify-center shadow-[var(--shadow-sm)] ring-4 ring-speaking/15">
+                <LuMic className="text-[22px]" strokeWidth={2.25} />
+              </div>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold text-foreground">
+                  Speaking Practice
+                </h1>
+                <p className="text-sm text-muted">
+                  AI feedback on fluency, vocabulary, and grammar
+                </p>
+              </div>
+            </div>
+            <span className="text-sm text-muted bg-background border border-border px-3 py-1.5 rounded-lg self-start sm:self-auto">
+              Submissions left today:{" "}
+              <strong className="text-foreground">{getRemainingSubmissions()}</strong>
+            </span>
           </div>
-          <WritingProgess ieltsModule='speaking' />
 
+          <WritingProgess ieltsModule="speaking" />
 
-          <div className='bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-6'>
-            <h2 className="text-lg font-semibold mb-2 text-gray-700 dark:text-gray-200">Note *:</h2>
-            <ul className='list-disc text-gray-600 dark:text-gray-300 text-xs'>
+          <div className="bg-background border border-border rounded-xl p-4 mb-6">
+            <h2 className="text-sm font-semibold text-foreground mb-2">Notes</h2>
+            <ul className="list-disc pl-4 text-muted text-xs space-y-1.5">
               <li>
-                <span>আপনি প্রতিদিন মাত্র ২টি সাবমিশন করতে পারবেন। তাই ভালোভাবে প্রস্তুতি নিয়ে সময় নিয়ে সাবমিট করুন।</span>
+                আপনি প্রতিদিন মাত্র ২টি সাবমিশন করতে পারবেন। তাই ভালোভাবে প্রস্তুতি নিয়ে সময় নিয়ে সাবমিট করুন।
               </li>
               <li>
-                <span>চ্যাটজিপিটি, ক্লড ইত্যাদি কোন AI টুল ব্যবহার করে উত্তর লিখবেন না।</span>
+                চ্যাটজিপিটি, ক্লড ইত্যাদি কোন AI টুল ব্যবহার করে উত্তর লিখবেন না।
+              </li>
+              <li>Always speak loudly and clearly. Use a noise-free environment.</li>
+              <li>
+                সাবমিট করার পর দয়া করে আপনার উত্তর ভালোভাবে পর্যালোচনা করুন। আপনি কোথায় ভুল করেছেন তা বোঝার চেষ্টা করুন।
               </li>
               <li>
-                <span>Always speak loudly and clearly. Use noise free environment.</span>
-              </li>
-              <li>
-                <span>সাবমিট করার পর দয়া করে আপনার উত্তর ভালোভাবে পর্যালোচনা করুন। আপনি কোথায় ভুল করেছেন তা বোঝার চেষ্টা করুন।</span>
-              </li>
-              <li>
-                <span>সাবমিট করার পর অনুগ্রহ করে পৃষ্ঠাটি রিফ্রেশ করবেন না। প্রথমে ফলাফল ভালোভাবে দেখুন, তারপর পৃষ্ঠা থেকে বের হোন।</span>
+                সাবমিট করার পর অনুগ্রহ করে পৃষ্ঠাটি রিফ্রেশ করবেন না। প্রথমে ফলাফল ভালোভাবে দেখুন, তারপর পৃষ্ঠা থেকে বের হোন।
               </li>
             </ul>
           </div>
-          {
-            !isSubmitted && (
-              <>
-                <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-6">
-                  <h2 className="text-lg font-semibold mb-2 text-gray-700 dark:text-gray-200">Question:</h2>
-                  <p className="text-gray-600 dark:text-gray-300">
-                    Speak about the following topic: <span className='font-bold'>{question?.title || 'Loading question...'}</span>
-                  </p>
-                  <ul className='text-gray-600 dark:text-gray-300 list-decimal flex flex-wrap'>
-                    {question?.subtopics?.map((subtopic, index) => (
-                      <li className='mr-10' key={index}>{subtopic}</li>
-                    ))}
-                  </ul>
-                </div>
 
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-6">
-                  <div className="max-w-full mx-auto">
-                    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
-                      <div className="flex justify-center gap-4 mb-8">
-                        <button
-                          onClick={isRecording ? stopRecognition : startRecognition}
-                          className={`
-                relative group
-                ${isRecording
-                              ? 'bg-red-500 hover:bg-red-600'
-                              : 'bg-blue-500 hover:bg-blue-600'
-                            }
-                text-white px-6 py-3 rounded-full
-                transform transition-all duration-300
-                hover:scale-105 hover:shadow-lg
-                focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
+          {!isSubmitted && (
+            <>
+              <div className="bg-background border border-border rounded-xl p-4 mb-6">
+                <h2 className="text-sm font-semibold text-foreground mb-2">
+                  Question
+                </h2>
+                <p className="text-muted text-sm mb-2">
+                  Speak about the following topic:{" "}
+                  <span className="font-semibold text-foreground">
+                    {question?.title || "Loading question..."}
+                  </span>
+                </p>
+                <ul className="text-muted text-sm list-decimal pl-5 space-y-1">
+                  {question?.subtopics?.map((subtopic, index) => (
+                    <li key={index}>{subtopic}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="border border-border rounded-xl p-5 sm:p-6 bg-background">
+                <div className="flex flex-wrap justify-center gap-3 mb-6">
+                  <button
+                    onClick={isRecording ? stopRecognition : startRecognition}
+                    className={`
+                relative
+                ${
+                  isRecording
+                    ? "bg-red-500 hover:bg-red-600"
+                    : "bg-speaking hover:bg-orange-700"
+                }
+                text-white px-6 py-3 rounded-xl
+                transition-colors duration-200
+                focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-speaking
               `}
-                        >
-                          <div className="flex items-center gap-2">
-                            {isRecording ? <FaStop /> : <FaMicrophone />}
-                            <span>{isRecording ? 'Stop' : 'Start Speaking'}</span>
-                          </div>
-                          {isRecording && (
-                            <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full animate-ping" />
-                          )}
-                        </button>
-
-                        <button
-                          onClick={handleSubmit}
-                          // Removed isProcessing from disabled and button logic
-                          disabled={!transcript}
-                          className={`
-                bg-indigo-500 hover:bg-indigo-600
-                text-white px-6 py-3 rounded-full
-                transform transition-all duration-300
-                hover:scale-105 hover:shadow-lg
-                focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500
-                disabled:opacity-50 disabled:cursor-not-allowed
-                flex items-center gap-2
-              `}
-                        >
-
-                          {/* Removed isProcessing spinner */}
-                          {isLoading ? (
-                            <>
-                              <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                              </svg>
-                              <span>Evaluating...</span>
-                            </>
-                          ) : (
-                            <>
-                              <FaPlay />
-                            </>
-                          )}
-                          <span>Evaluate</span>
-                        </button>
-                      </div>
-
-                      <div className="bg-gray-50 dark:bg-gray-700 rounded-xl p-6 mb-6">
-                        <h2 className="text-lg font-semibold mb-3 text-gray-700 dark:text-gray-200">Transcript:</h2>
-                        <p className="text-gray-600 dark:text-gray-300 whitespace-pre-wrap">
-                          {transcript || "Start speaking to see your transcript here..."}
-                        </p>
-                      </div>
+                  >
+                    <div className="flex items-center gap-2">
+                      {isRecording ? <FaStop /> : <FaMicrophone />}
+                      <span>{isRecording ? "Stop" : "Start Speaking"}</span>
                     </div>
-                  </div>
+                    {isRecording && (
+                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-400 rounded-full animate-ping" />
+                    )}
+                  </button>
+
+                  <button
+                    onClick={handleSubmit}
+                    disabled={!transcript || isLoading}
+                    className="bg-primary hover:bg-primary-hover text-white px-6 py-3 rounded-xl
+                transition-colors duration-200
+                focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary
+                disabled:opacity-50 disabled:cursor-not-allowed
+                flex items-center gap-2 font-medium"
+                  >
+                    {isLoading ? (
+                      <>
+                        <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            fill="none"
+                          />
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          />
+                        </svg>
+                        <span>Evaluating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <FaPlay className="text-sm" />
+                        <span>Evaluate</span>
+                      </>
+                    )}
+                  </button>
                 </div>
-              </>
-            )
-          }
+
+                <div className="bg-surface border border-border rounded-xl p-5">
+                  <h2 className="text-sm font-semibold text-foreground mb-3">
+                    Transcript
+                  </h2>
+                  <p className="text-muted text-sm whitespace-pre-wrap leading-relaxed">
+                    {transcript || "Start speaking to see your transcript here..."}
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
 
           {error && (
-            <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+            <div className="mb-4 mt-4 p-3 bg-red-50 text-red-700 border border-red-100 rounded-xl text-sm">
               {error}
             </div>
           )}
-
 
           {response && (
             <div className="mt-6">
@@ -492,7 +520,10 @@ const IELTSSpeaking = () => {
 
           {isSubmitted && (
             <div className="mt-6">
-              <button className='bg-blue-500 text-white px-4 py-2 rounded-md flex items-center gap-2' onClick={() => window.location.reload()}>
+              <button
+                className="bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl flex items-center gap-2 font-medium transition-colors"
+                onClick={() => window.location.reload()}
+              >
                 <FaArrowLeft />
                 Back to Speaking Practice
               </button>

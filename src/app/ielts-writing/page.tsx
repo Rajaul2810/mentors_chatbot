@@ -1,46 +1,20 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { FaArrowLeft, FaPaperPlane } from 'react-icons/fa';
+import { LuPenLine } from 'react-icons/lu';
 import WritingProgess from '../components/WritingProgess';
 import AssessmentResult from '../components/AssessmentResult';
 import UserInfoModal from '../components/UserInfoModal';
-
+import WritingHistory from '../components/WritingHistory';
+import {
+  AssessmentData,
+  mapSubmissionToAssessment,
+} from '../lib/writingFeedback';
 
 interface Question {
   title: string;
   id: string;
-}
-
-interface AssessmentCriteria {
-  score: number;
-}
-
-interface AssessmentData {
-  detailedFeedback: {
-    taskAchievement: AssessmentCriteria;
-    coherenceAndCohesion: AssessmentCriteria;
-    lexicalResource: AssessmentCriteria;
-    grammaticalRangeAndAccuracy: AssessmentCriteria;
-  };
-  score: {
-    overallBandScore: number;
-    taskAchievement: number;
-    coherenceAndCohesion: number;
-    lexicalResource: number;
-    grammaticalRangeAndAccuracy: number;
-  };
-  feedback: string;
-  AiSuggestions: string;
-  AiMotivation: string;
-  AiGenerateWriting: string;
-  TotalVocabularyError: string;
-  TotalSentenceError: string;
-  TotalGrammerError: string;
-  ReWriteImprovementVersion: string;
-  ReWriteCorrectWords: string;
-  ReWriteCorrectSentences: string;
-  topic: string;
-  content: string;
 }
 
 interface UserInfo {
@@ -94,6 +68,7 @@ const IELTSWriting = () => {
           })
         });
         const data = await response.json();
+        console.log(data);
         if (data.question) {
           setQuestion(data.question);
         } else {
@@ -178,27 +153,7 @@ const IELTSWriting = () => {
       const data = await responseData.json();
       const submission = data?.submission;
       if (submission) {
-        setResponse({
-          detailedFeedback: {
-            taskAchievement: submission.taskAchievement,
-            coherenceAndCohesion: submission.coherenceAndCohesion,
-            lexicalResource: submission.lexicalResource,
-            grammaticalRangeAndAccuracy: submission.grammaticalRangeAndAccuracy
-          },
-          score: submission.score,
-          feedback: submission.feedback,
-          AiSuggestions: submission.AiSuggestions,
-          AiMotivation: submission.AiMotivation,
-          AiGenerateWriting: submission.AiGenerateWriting,
-          TotalVocabularyError: submission.TotalVocabularyError,
-          TotalSentenceError: submission.TotalSentenceError,
-          TotalGrammerError: submission.TotalGrammerError,
-          ReWriteImprovementVersion: submission.ReWriteImprovementVersion,
-          ReWriteCorrectWords: submission.ReWriteCorrectWords,
-          ReWriteCorrectSentences: submission.ReWriteCorrectSentences,
-          topic: submission.topic,
-          content: submission.content
-        });
+        setResponse(mapSubmissionToAssessment(submission));
       }
 
       setIsSubmitted(true);
@@ -239,119 +194,159 @@ const IELTSWriting = () => {
   };
 
   return (
-    <div className="px-4 py-4 bg-amber-50">
+    <div className="min-h-screen bg-background px-4 py-6 sm:py-8">
       <UserInfoModal
         isOpen={showUserModal}
         onClose={() => setShowUserModal(false)}
         onSave={handleUserInfoSave}
       />
-      <div className="">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 mb-4">
+      <div className="max-w-4xl mx-auto">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary mb-4 transition-colors"
+        >
+          <FaArrowLeft className="text-xs" />
+          All modules
+        </Link>
 
-          <div className='my-1'>
-            <h1 className="text-2xl font-bold text-gray-600 text-center">Mentors&apos; Writing Practice</h1>
-            <div className='text-gray-400 text-center'>Submissions left today: {getRemainingSubmissions()}</div>
+        <div className="bg-surface border border-border rounded-2xl shadow-[var(--shadow-sm)] p-5 sm:p-8 mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-writing text-white flex items-center justify-center shadow-[var(--shadow-sm)] ring-4 ring-writing/15">
+                <LuPenLine className="text-[22px]" strokeWidth={2.25} />
+              </div>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold text-foreground">
+                  Writing Practice
+                </h1>
+                <p className="text-sm text-muted">
+                  AI feedback on IELTS writing band criteria
+                </p>
+              </div>
+            </div>
+            <span className="text-sm text-muted bg-background border border-border px-3 py-1.5 rounded-lg self-start sm:self-auto">
+              Submissions left today:{" "}
+              <strong className="text-foreground">{getRemainingSubmissions()}</strong>
+            </span>
           </div>
-          <WritingProgess ieltsModule='writing' />
 
+          <WritingProgess ieltsModule="writing" />
 
-          <div className='bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-6'>
-            <h2 className="text-lg font-semibold mb-2 text-gray-700 dark:text-gray-200">Note *:</h2>
-            <ul className='list-disc text-gray-600 dark:text-gray-300 text-xs'>
+          <WritingHistory
+            userInfo={userInfo}
+            onOpenSubmission={(data) => {
+              setResponse(data);
+              setIsSubmitted(true);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+
+          <div className="bg-background border border-border rounded-xl p-4 mb-6">
+            <h2 className="text-sm font-semibold text-foreground mb-2">Notes</h2>
+            <ul className="list-disc pl-4 text-muted text-xs space-y-1.5">
               <li>
-                <span>আপনি প্রতিদিন মাত্র ২টি সাবমিশন করতে পারবেন। তাই ভালোভাবে প্রস্তুতি নিয়ে সময় নিয়ে সাবমিট করুন।</span>
+                আপনি প্রতিদিন মাত্র ২টি সাবমিশন করতে পারবেন। তাই ভালোভাবে প্রস্তুতি নিয়ে সময় নিয়ে সাবমিট করুন।
               </li>
               <li>
-                <span>চ্যাটজিপিটি, ক্লড ইত্যাদি কোন AI টুল ব্যবহার করে উত্তর লিখবেন না।</span>
+                চ্যাটজিপিটি, ক্লড ইত্যাদি কোন AI টুল ব্যবহার করে উত্তর লিখবেন না।
               </li>
               <li>
-                <span>আপনার উত্তর কমপক্ষে ১০০টি শব্দ হতে হবে। ১০০ শব্দের কম লিখলে আপনি সাবমিট বাটনে ক্লিক করতে পারবেন না।</span>
+                আপনার উত্তর কমপক্ষে ১০০টি শব্দ হতে হবে। ১০০ শব্দের কম লিখলে আপনি সাবমিট বাটনে ক্লিক করতে পারবেন না।
               </li>
               <li>
-                <span>সাবমিট করার পর দয়া করে আপনার উত্তর ভালোভাবে পর্যালোচনা করুন। আপনি কোথায় ভুল করেছেন তা বোঝার চেষ্টা করুন।</span>
+                সাবমিট করার পর দয়া করে আপনার উত্তর ভালোভাবে পর্যালোচনা করুন। আপনি কোথায় ভুল করেছেন তা বোঝার চেষ্টা করুন।
               </li>
-              <li>
-                <span>সাবমিট করার পর অনুগ্রহ করে পৃষ্ঠাটি রিফ্রেশ করবেন না। প্রথমে ফলাফল ভালোভাবে দেখুন, তারপর পৃষ্ঠা থেকে বের হোন।</span>
-              </li>
+             
             </ul>
           </div>
-          {
-            !isSubmitted && (
-              <>
-                <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-6">
-                  <h2 className="text-lg font-semibold mb-2 text-gray-700 dark:text-gray-200">Question:</h2>
-                  <p className="text-gray-600 dark:text-gray-300">
-                    Write about the following topic: <span className='font-bold'>{question?.title || 'Loading question...'}</span>
-                  </p>
-                </div>
 
-                <div className="mb-6">
-                  <textarea
-                    value={answer}
-                    onChange={(e) => setAnswer(e.target.value)}
-                    className="w-full h-64 p-4 border-2 border-blue-900 dark:border-gray-600 rounded-lg 
-                focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200"
-                    placeholder="Write your answer here..."
-                    disabled={isLoading}
-                  // spellCheck="false"
-                  // autoCorrect="off"
-                  // autoComplete="off"
-                  // autoCapitalize="off"
-                  // data-gramm="false"
-                  // data-gramm-editor="false"
-                  // data-enable-grammarly="false"
-                  // onPaste={(e) => e.preventDefault()}
-                  // onDrop={(e) => e.preventDefault()}
-                  // onContextMenu={(e) => e.preventDefault()}
-                  />
+          {!isSubmitted && (
+            <>
+              <div className="bg-background border border-border rounded-xl p-4 mb-6">
+                <h2 className="text-sm font-semibold text-foreground mb-2">
+                  Question
+                </h2>
+                <p className="text-muted text-sm">
+                  Write about the following topic:{" "}
+                  <span className="font-semibold text-foreground">
+                    {question?.title || "Loading question..."}
+                  </span>
+                </p>
+              </div>
+
+              <div className="mb-6">
+                <textarea
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  className="w-full h-64 p-4 border border-border rounded-xl
+                focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none
+                bg-surface text-foreground placeholder:text-muted/60 transition-shadow"
+                  placeholder="Write your answer here..."
+                  disabled={isLoading}
+                />
+              </div>
+              <div className="flex justify-between items-center gap-4 flex-wrap">
+                <div className="text-sm text-muted">
+                  Word count:{" "}
+                  {answer.split(/\s+/).filter((word) => word.length > 0).length}
                 </div>
-                <div className="flex justify-between items-center">
-                  <div className="text-sm text-gray-500 dark:text-gray-400">
-                    <div>Word count: {answer.split(/\s+/).filter(word => word.length > 0).length}</div>
-                  </div>
-                  <button
-                    onClick={handleSubmit}
-                    disabled={getRemainingSubmissions() <= 0 || isLoading || answer.trim().length === 0 || answer.trim().split(/\s+/).length < 100}
-                    className={`
+                <button
+                  onClick={handleSubmit}
+                  disabled={
+                    getRemainingSubmissions() <= 0 ||
+                    isLoading ||
+                    answer.trim().length === 0 ||
+                    answer.trim().split(/\s+/).length < 100
+                  }
+                  className={`
                 flex items-center gap-2
-                ${getRemainingSubmissions() <= 0 || answer.trim().split(/\s+/).length < 100
-                        ? 'bg-gray-400 cursor-not-allowed'
-                        : 'bg-gradient-to-r from-blue-900 to-indigo-900 hover:from-blue-700 hover:to-indigo-700'
-                      }
-                text-white font-semibold py-2 px-10 rounded-xl
-                shadow-lg hover:shadow-xl
-                transform hover:scale-[1.02]
-                transition-all duration-200 ease-in-out
+                ${
+                  getRemainingSubmissions() <= 0 ||
+                  answer.trim().split(/\s+/).length < 100
+                    ? "bg-muted/40 cursor-not-allowed"
+                    : "bg-primary hover:bg-primary-hover"
+                }
+                text-white font-semibold py-2.5 px-8 rounded-xl
+                shadow-[var(--shadow-sm)]
+                transition-colors duration-200
               `}
-                  >
-                    {isLoading ? (
-                      <>
-                        <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                        </svg>
-                        <span>Evaluating...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Submit</span>
-                        <FaPaperPlane className='text-xl' />
-                      </>
-                    )}
-                  </button>
-                </div>
-              </>
-            )
-          }
+                >
+                  {isLoading ? (
+                    <>
+                      <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                          fill="none"
+                        />
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        />
+                      </svg>
+                      <span>Evaluating...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Submit</span>
+                      <FaPaperPlane className="text-sm" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </>
+          )}
 
           {error && (
-            <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+            <div className="mb-4 mt-4 p-3 bg-red-50 text-red-700 border border-red-100 rounded-xl text-sm">
               {error}
             </div>
           )}
-
-
 
           {response && (
             <div className="mt-6">
@@ -361,13 +356,15 @@ const IELTSWriting = () => {
 
           {isSubmitted && (
             <div className="mt-6">
-              <button className='bg-blue-500 text-white px-4 py-2 rounded-md flex items-center gap-2' onClick={() => window.location.reload()}>
-                  <FaArrowLeft />
-                  Back to Writing Practice
+              <button
+                className="bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl flex items-center gap-2 font-medium transition-colors"
+                onClick={() => window.location.reload()}
+              >
+                <FaArrowLeft />
+                Back to Writing Practice
               </button>
             </div>
           )}
-
         </div>
       </div>
     </div>

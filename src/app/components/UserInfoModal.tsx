@@ -37,41 +37,42 @@ export default function UserInfoModal({ isOpen, onClose, onSave }: UserInfoModal
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md">
-        <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-white">Enter Your Information</h2>
+    <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 backdrop-blur-sm px-4">
+      <div className="bg-surface border border-border rounded-2xl p-6 w-full max-w-md shadow-[var(--shadow-md)]">
+        <h2 className="text-xl font-bold mb-1 text-foreground">Enter Your Information</h2>
+        <p className="text-sm text-muted mb-4">We use this to save your practice progress.</p>
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-300 mb-2">Name *</label>
+            <label className="block text-foreground text-sm font-medium mb-2">Name *</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600"
+              className="w-full p-2.5 border border-border rounded-xl bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
               required
             />
             {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
           </div>
-          
+
           <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-300 mb-2">Email</label>
+            <label className="block text-foreground text-sm font-medium mb-2">Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600"
+              className="w-full p-2.5 border border-border rounded-xl bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
             />
           </div>
-          
+
           <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-300 mb-2">Phone *</label>
+            <label className="block text-foreground text-sm font-medium mb-2">Phone *</label>
             <input
               type="tel"
               pattern="[0-9]{11}"
               maxLength={11}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600"
+              className="w-full p-2.5 border border-border rounded-xl bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
               required
             />
             {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
@@ -80,7 +81,7 @@ export default function UserInfoModal({ isOpen, onClose, onSave }: UserInfoModal
           <div className="flex justify-end">
             <button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+              className="px-5 py-2.5 bg-primary hover:bg-primary-hover text-white font-medium rounded-xl transition-colors"
             >
               Save
             </button>

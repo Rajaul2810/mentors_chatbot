@@ -1,27 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Inter } from "next/font/google";
+import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const dmSans = DM_Sans({
   subsets: ["latin"],
+  variable: "--font-dm-sans",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const fraunces = Fraunces({
   subsets: ["latin"],
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-fraunces",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Mentors' Intelligence",
-  description: "Your personal AI assistant for all your learning and mentorship needs",
+  title: "Mentors' Intelligence | IELTS AI Practice",
+  description:
+    "AI-powered IELTS practice for Listening, Reading, Writing, and Speaking—with instant band-style feedback.",
 };
 
 export default function RootLayout({
@@ -32,16 +29,27 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} antialiased`}
+        className={`${dmSans.variable} ${fraunces.variable} antialiased min-h-screen flex flex-col`}
       >
         <Navbar />
-        {children}
+        <div className="flex-1">{children}</div>
 
-        <footer className="bg-gray-100 dark:bg-gray-900 py-8">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <p className="text-center text-gray-600 dark:text-gray-400">
-              &copy; {new Date().getFullYear()} Mentors&apos; Learning Ltd. All rights reserved.
-            </p>
+        <footer className="border-t border-border bg-surface mt-auto">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="text-center sm:text-left">
+                <p className="font-[family-name:var(--font-fraunces)] text-xl text-foreground">
+                  Mentors&apos; Intelligence
+                </p>
+                <p className="text-sm text-muted mt-1">
+                  AI practice for all four IELTS modules
+                </p>
+              </div>
+              <p className="text-sm text-muted">
+                &copy; {new Date().getFullYear()} Mentors&apos; Learning Ltd. All
+                rights reserved.
+              </p>
+            </div>
           </div>
         </footer>
       </body>
