@@ -7,6 +7,7 @@ import WritingProgess from '../components/WritingProgess';
 import AssessmentResult from '../components/AssessmentResult';
 import UserInfoModal from '../components/UserInfoModal';
 import WritingHistory from '../components/WritingHistory';
+import HandwritingUpload from '../components/HandwritingUpload';
 import {
   AssessmentData,
   mapSubmissionToAssessment,
@@ -262,7 +263,9 @@ const IELTSWriting = () => {
               <li>
                 সাবমিট করার পর দয়া করে আপনার উত্তর ভালোভাবে পর্যালোচনা করুন। আপনি কোথায় ভুল করেছেন তা বোঝার চেষ্টা করুন।
               </li>
-             
+              <li>
+                হাতে লেখা ছবি আপলোড করতে পারেন। Extract এর পর লেখা চেক/এডিট করে তারপর Submit করুন। ছবি সেভ হয় না।
+              </li>
             </ul>
           </div>
 
@@ -280,14 +283,32 @@ const IELTSWriting = () => {
                 </p>
               </div>
 
+              <HandwritingUpload
+                userInfo={userInfo}
+                disabled={isLoading}
+                onNeedLogin={() => setShowUserModal(true)}
+                onExtracted={(text) => {
+                  setAnswer(text);
+                  setError('');
+                }}
+              />
+
               <div className="mb-6">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <h2 className="text-sm font-semibold text-foreground">
+                    Your answer
+                  </h2>
+                  <span className="text-[12px] text-muted font-medium">
+                    Type here, or extract from a photo above
+                  </span>
+                </div>
                 <textarea
                   value={answer}
                   onChange={(e) => setAnswer(e.target.value)}
                   className="w-full h-64 p-4 border border-border rounded-xl
                 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none
                 bg-surface text-foreground placeholder:text-muted/60 transition-shadow"
-                  placeholder="Write your answer here..."
+                  placeholder="Write your answer here, or upload handwriting and extract text..."
                   disabled={isLoading}
                 />
               </div>
