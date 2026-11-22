@@ -258,7 +258,7 @@ const IELTSWriting = () => {
                 চ্যাটজিপিটি, ক্লড ইত্যাদি কোন AI টুল ব্যবহার করে উত্তর লিখবেন না।
               </li>
               <li>
-                আপনার উত্তর কমপক্ষে ১০০টি শব্দ হতে হবে। ১০০ শব্দের কম লিখলে আপনি সাবমিট বাটনে ক্লিক করতে পারবেন না।
+                আপনার উত্তর কমপক্ষে ৫০টি শব্দ হতে হবে। ৫০ শব্দের কম লিখলে আপনি সাবমিট বাটনে ক্লিক করতে পারবেন না।
               </li>
               <li>
                 সাবমিট করার পর দয়া করে আপনার উত্তর ভালোভাবে পর্যালোচনা করুন। আপনি কোথায় ভুল করেছেন তা বোঝার চেষ্টা করুন।
@@ -323,13 +323,13 @@ const IELTSWriting = () => {
                     getRemainingSubmissions() <= 0 ||
                     isLoading ||
                     answer.trim().length === 0 ||
-                    answer.trim().split(/\s+/).length < 100
+                    answer.trim().split(/\s+/).length < 50
                   }
                   className={`
                 flex items-center gap-2
                 ${
                   getRemainingSubmissions() <= 0 ||
-                  answer.trim().split(/\s+/).length < 100
+                  answer.trim().split(/\s+/).length < 50
                     ? "bg-muted/40 cursor-not-allowed"
                     : "bg-primary hover:bg-primary-hover"
                 }
