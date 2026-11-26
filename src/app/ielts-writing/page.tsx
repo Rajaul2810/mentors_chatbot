@@ -137,7 +137,7 @@ const IELTSWriting = () => {
         name: userInfo.name,
         email: userInfo.email,
         phone: userInfo.phone,
-        taskType: "Task 1"
+        taskType: "Task 2"
       };
 
       const responseData = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/writing`, {

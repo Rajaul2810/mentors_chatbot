@@ -19,6 +19,12 @@ export type NextFocus = {
   practiceTip?: string;
 };
 
+export type BandSample = {
+  targetBand: number;
+  writing: string;
+  whyHigher?: string[];
+};
+
 export type AssessmentData = {
   detailedFeedback: {
     taskAchievement: CriterionFeedback;
@@ -47,6 +53,7 @@ export type AssessmentData = {
   sentenceMistakes?: MistakePair[];
   topPriorities?: string[];
   nextFocus?: NextFocus;
+  bandSamples?: BandSample[];
   topic: string;
   content: string;
   question?: string;
@@ -106,6 +113,7 @@ export type WritingSubmissionPayload = {
   sentenceMistakes?: MistakePair[] | null;
   topPriorities?: string[] | null;
   nextFocus?: NextFocus | null;
+  bandSamples?: BandSample[] | null;
   topic?: string | null;
   content?: string | null;
   question?: string | null;
@@ -154,6 +162,15 @@ export function mapSubmissionToAssessment(
     sentenceMistakes: submission?.sentenceMistakes || [],
     topPriorities: submission?.topPriorities || [],
     nextFocus: submission?.nextFocus || undefined,
+    bandSamples: Array.isArray(submission?.bandSamples)
+      ? submission.bandSamples
+          .filter((s) => s && s.writing && Number(s.targetBand) > 0)
+          .map((s) => ({
+            targetBand: Number(s.targetBand),
+            writing: String(s.writing),
+            whyHigher: Array.isArray(s.whyHigher) ? s.whyHigher.map(String) : [],
+          }))
+      : [],
     topic: submission?.topic || submission?.question || "",
     content: submission?.content || submission?.answer || "",
     question: submission?.question || submission?.topic || "",

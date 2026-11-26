@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   LuTrophy,
   LuLightbulb,
@@ -29,6 +29,22 @@ const AssessmentResult: React.FC<{ data: AssessmentData }> = ({ data }) => {
   const [openCriterion, setOpenCriterion] = useState<CriterionKey | null>(
     "taskAchievement"
   );
+  const bandSamples = data.bandSamples || [];
+  const [activeBand, setActiveBand] = useState<number | null>(
+    bandSamples[0]?.targetBand ?? null
+  );
+
+  useEffect(() => {
+    if (!bandSamples.length) {
+      setActiveBand(null);
+      return;
+    }
+    const stillValid = bandSamples.some((s) => s.targetBand === activeBand);
+    if (!stillValid) setActiveBand(bandSamples[0].targetBand);
+  }, [bandSamples, activeBand]);
+
+  const activeSample =
+    bandSamples.find((s) => s.targetBand === activeBand) || bandSamples[0];
 
   const getScoreColor = (score: number | undefined): string => {
     if (!score) return "text-muted";
@@ -252,6 +268,54 @@ const AssessmentResult: React.FC<{ data: AssessmentData }> = ({ data }) => {
           </p>
         )}
       </div>
+
+      {/* Higher full-band samples (7 / 8 / 9 ladder) */}
+      {bandSamples.length > 0 && (
+        <div className="bg-surface border-2 border-border rounded-2xl p-5 shadow-[var(--shadow-sm)]">
+          <div className="mb-4">
+            <h3 className="text-lg font-bold text-foreground">
+              Higher band samples
+            </h3>
+            <p className="text-[13px] text-muted font-medium mt-1">
+              Your predicted band is{" "}
+              <strong className="text-foreground">
+                {Number(data.score?.overallBandScore ?? 0).toFixed(1)}
+              </strong>
+              . Compare full-band model answers above yours.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 mb-4">
+            {bandSamples.map((sample) => (
+              <button
+                key={sample.targetBand}
+                type="button"
+                onClick={() => setActiveBand(sample.targetBand)}
+                className={`px-3.5 py-2 rounded-xl text-sm font-bold border transition-colors ${
+                  (activeSample?.targetBand ?? activeBand) === sample.targetBand
+                    ? "bg-primary text-white border-primary"
+                    : "bg-background text-foreground border-border hover:border-primary/40"
+                }`}
+              >
+                Band {sample.targetBand}
+              </button>
+            ))}
+          </div>
+          {activeSample && (
+            <div className="space-y-3">
+              {!!activeSample.whyHigher?.length && (
+                <ul className="list-disc pl-4 text-[13px] text-muted space-y-1">
+                  {activeSample.whyHigher.map((tip, i) => (
+                    <li key={i}>{tip}</li>
+                  ))}
+                </ul>
+              )}
+              <div className="bg-background border border-border rounded-xl p-4 text-[14px] text-foreground whitespace-pre-wrap leading-relaxed max-h-96 overflow-y-auto">
+                {activeSample.writing}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Criterion accordion */}
       <div className="bg-surface border-2 border-border rounded-2xl p-5 shadow-[var(--shadow-sm)] space-y-2">
