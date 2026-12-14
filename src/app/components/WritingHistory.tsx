@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { LuHistory, LuChevronRight } from "react-icons/lu";
+import { LuChevronRight, LuHistory } from "react-icons/lu";
 import {
   AssessmentData,
   CRITERION_LABELS,
@@ -34,16 +34,22 @@ type UserInfo = {
 type Props = {
   userInfo: UserInfo | null;
   onOpenSubmission: (data: AssessmentData) => void;
+  /** When true, show the full list without a nested card chrome (tab layout). */
+  embedded?: boolean;
 };
 
-const WritingHistory: React.FC<Props> = ({ userInfo, onOpenSubmission }) => {
+const WritingHistory: React.FC<Props> = ({
+  userInfo,
+  onOpenSubmission,
+  embedded = false,
+}) => {
   const [items, setItems] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(embedded);
 
-  const visibleItems = showAll ? items : items.slice(0, 2);
-  const hasMore = items.length > 2;
+  const visibleItems = showAll || embedded ? items : items.slice(0, 2);
+  const hasMore = !embedded && items.length > 2;
 
   useEffect(() => {
     if (!userInfo) return;
@@ -64,7 +70,7 @@ const WritingHistory: React.FC<Props> = ({ userInfo, onOpenSubmission }) => {
               phone: userInfo.phone,
               limit: 10,
             }),
-          }
+          },
         );
         if (!res.ok) throw new Error("Failed to load history");
         const data = await res.json();
@@ -94,7 +100,7 @@ const WritingHistory: React.FC<Props> = ({ userInfo, onOpenSubmission }) => {
             email: userInfo.email,
             phone: userInfo.phone,
           }),
-        }
+        },
       );
       if (!res.ok) throw new Error("Failed to open submission");
       const data = await res.json();
@@ -107,17 +113,16 @@ const WritingHistory: React.FC<Props> = ({ userInfo, onOpenSubmission }) => {
     }
   };
 
-  if (!userInfo) return null;
+  if (!userInfo) {
+    return (
+      <p className="text-sm text-muted">
+        Enter your details to see previous submissions.
+      </p>
+    );
+  }
 
-  return (
-    <div className="bg-surface border-2 border-border rounded-2xl p-5 shadow-[var(--shadow-sm)] mb-6">
-      <div className="flex items-center gap-2 mb-4">
-        <LuHistory className="text-primary text-xl" />
-        <h2 className="text-lg font-bold text-foreground">
-          Previous submissions
-        </h2>
-      </div>
-
+  const list = (
+    <>
       {loading && (
         <p className="text-sm text-muted font-medium">Loading history…</p>
       )}
@@ -126,7 +131,8 @@ const WritingHistory: React.FC<Props> = ({ userInfo, onOpenSubmission }) => {
       )}
       {!loading && !items.length && !error && (
         <p className="text-sm text-muted font-medium">
-          No previous writing attempts yet.
+          No previous writing attempts yet. Submit a practice answer to see it
+          here.
         </p>
       )}
 
@@ -173,6 +179,22 @@ const WritingHistory: React.FC<Props> = ({ userInfo, onOpenSubmission }) => {
           {showAll ? "Show less" : `See more (${items.length - 2})`}
         </button>
       )}
+    </>
+  );
+
+  if (embedded) {
+    return <div>{list}</div>;
+  }
+
+  return (
+    <div className="bg-surface border-2 border-border rounded-2xl p-5 shadow-[var(--shadow-sm)] mb-6">
+      <div className="flex items-center gap-2 mb-4">
+        <LuHistory className="text-primary text-xl" />
+        <h2 className="text-lg font-bold text-foreground">
+          Previous submissions
+        </h2>
+      </div>
+      {list}
     </div>
   );
 };

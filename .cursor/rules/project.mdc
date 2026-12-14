@@ -1,0 +1,31 @@
+---
+alwaysApply: true
+---
+# Development Standards
+
+- Use TypeScript wherever possible.
+- Follow the existing project architecture.
+- Use reusable and maintainable components.
+- Keep components small and readable.
+- Avoid unnecessary dependencies.
+- Use proper error handling.
+- Never expose API keys or secrets.
+- Follow existing naming conventions.
+- Avoid changing unrelated files.
+- Explain important changes before implementation.
+
+# Code Quality
+
+- Write clean, production-ready code.
+- Avoid duplicate code.
+- Use proper types instead of `any`.
+- Follow ESLint and Prettier rules.
+- Consider performance and scalability.
+- Do not remove existing functionality without permission.
+
+# Before Finishing
+
+- Check TypeScript errors.
+- Check lint issues.
+- Explain modified files.
+- Mention any remaining issues.

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { FaArrowLeft, FaPaperPlane } from 'react-icons/fa';
-import { LuPenLine } from 'react-icons/lu';
+import { LuHistory, LuPenLine } from 'react-icons/lu';
 import WritingProgess from '../components/WritingProgess';
 import AssessmentResult from '../components/AssessmentResult';
 import UserInfoModal from '../components/UserInfoModal';
@@ -24,6 +24,8 @@ interface UserInfo {
   phone: string;
 }
 
+type Tab = 'practice' | 'history';
+
 const IELTSWriting = () => {
   const [answer, setAnswer] = useState('');
   const [question, setQuestion] = useState<Question | null>(null);
@@ -32,8 +34,17 @@ const IELTSWriting = () => {
   const [error, setError] = useState('');
   const [showUserModal, setShowUserModal] = useState(false);
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
-
+  const [activeTab, setActiveTab] = useState<Tab>('practice');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [historyResult, setHistoryResult] = useState<AssessmentData | null>(null);
+
+  const resetPractice = () => {
+    setAnswer('');
+    setResponse(null);
+    setIsSubmitted(false);
+    setError('');
+    setActiveTab('practice');
+  };
 
   useEffect(() => {
     // Load user info from localStorage
@@ -216,7 +227,7 @@ const IELTSWriting = () => {
         </Link>
 
         <div className="bg-surface border border-border rounded-2xl shadow-[var(--shadow-sm)] p-5 sm:p-8 mb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-writing text-white flex items-center justify-center shadow-[var(--shadow-sm)] ring-4 ring-writing/15">
                 <LuPenLine className="text-[22px]" strokeWidth={2.25} />
@@ -238,94 +249,127 @@ const IELTSWriting = () => {
 
           <WritingProgess ieltsModule="writing" userInfo={userInfo} />
 
-          <WritingHistory
-            key={userInfo?.phone || 'guest'}
-            userInfo={userInfo}
-            onOpenSubmission={(data) => {
-              setResponse(data);
-              setIsSubmitted(true);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-
-          <div className="bg-background border border-border rounded-xl p-4 mb-6">
-            <h2 className="text-sm font-semibold text-foreground mb-2">Notes</h2>
-            <ul className="list-disc pl-4 text-muted text-xs space-y-1.5">
-              <li>
-                আপনি প্রতিদিন মাত্র ২টি সাবমিশন করতে পারবেন। তাই ভালোভাবে প্রস্তুতি নিয়ে সময় নিয়ে সাবমিট করুন।
-              </li>
-              <li>
-                চ্যাটজিপিটি, ক্লড ইত্যাদি কোন AI টুল ব্যবহার করে উত্তর লিখবেন না।
-              </li>
-              <li>
-                আপনার উত্তর কমপক্ষে ৫০টি শব্দ হতে হবে। ৫০ শব্দের কম লিখলে আপনি সাবমিট বাটনে ক্লিক করতে পারবেন না।
-              </li>
-              <li>
-                সাবমিট করার পর দয়া করে আপনার উত্তর ভালোভাবে পর্যালোচনা করুন। আপনি কোথায় ভুল করেছেন তা বোঝার চেষ্টা করুন।
-              </li>
-              <li>
-                হাতে লেখা ছবি আপলোড করতে পারেন। Extract এর পর লেখা চেক/এডিট করে তারপর Submit করুন। ছবি সেভ হয় না।
-              </li>
-            </ul>
+          <div
+            role="tablist"
+            aria-label="Writing sections"
+            className="flex gap-1 p-1 mb-6 rounded-xl bg-background border border-border"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'practice'}
+              onClick={() => {
+                setActiveTab('practice');
+                setHistoryResult(null);
+              }}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-colors ${
+                activeTab === 'practice'
+                  ? 'bg-surface text-foreground shadow-[var(--shadow-sm)]'
+                  : 'text-muted hover:text-foreground'
+              }`}
+            >
+              <LuPenLine className="text-base" strokeWidth={2.25} />
+              Answer question
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'history'}
+              onClick={() => {
+                setActiveTab('history');
+                setHistoryResult(null);
+              }}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-colors ${
+                activeTab === 'history'
+                  ? 'bg-surface text-foreground shadow-[var(--shadow-sm)]'
+                  : 'text-muted hover:text-foreground'
+              }`}
+            >
+              <LuHistory className="text-base" />
+              History
+            </button>
           </div>
 
-          {!isSubmitted && (
-            <>
+          {activeTab === 'practice' && (
+            <div role="tabpanel">
               <div className="bg-background border border-border rounded-xl p-4 mb-6">
-                <h2 className="text-sm font-semibold text-foreground mb-2">
-                  Question
-                </h2>
-                <p className="text-muted text-sm">
-                  Write about the following topic:{" "}
-                  <span className="font-semibold text-foreground">
-                    {question?.title || "Loading question..."}
-                  </span>
-                </p>
+                <h2 className="text-sm font-semibold text-foreground mb-2">Notes</h2>
+                <ul className="list-disc pl-4 text-muted text-xs space-y-1.5">
+                  <li>
+                    আপনি প্রতিদিন মাত্র ২টি সাবমিশন করতে পারবেন। তাই ভালোভাবে প্রস্তুতি নিয়ে সময় নিয়ে সাবমিট করুন।
+                  </li>
+                  <li>
+                    চ্যাটজিপিটি, ক্লড ইত্যাদি কোন AI টুল ব্যবহার করে উত্তর লিখবেন না।
+                  </li>
+                  <li>
+                    আপনার উত্তর কমপক্ষে ৫০টি শব্দ হতে হবে। ৫০ শব্দের কম লিখলে আপনি সাবমিট বাটনে ক্লিক করতে পারবেন না।
+                  </li>
+                  <li>
+                    সাবমিট করার পর দয়া করে আপনার উত্তর ভালোভাবে পর্যালোচনা করুন। আপনি কোথায় ভুল করেছেন তা বোঝার চেষ্টা করুন।
+                  </li>
+                  <li>
+                    হাতে লেখা ছবি আপলোড করতে পারেন। Extract এর পর লেখা চেক/এডিট করে তারপর Submit করুন। ছবি সেভ হয় না।
+                  </li>
+                </ul>
               </div>
 
-              <HandwritingUpload
-                userInfo={userInfo}
-                disabled={isLoading}
-                onNeedLogin={() => setShowUserModal(true)}
-                onExtracted={(text) => {
-                  setAnswer(text);
-                  setError('');
-                }}
-              />
+              {!isSubmitted && (
+                <>
+                  <div className="bg-background border border-border rounded-xl p-4 mb-6">
+                    <h2 className="text-sm font-semibold text-foreground mb-2">
+                      Question
+                    </h2>
+                    <p className="text-muted text-sm">
+                      Write about the following topic:{" "}
+                      <span className="font-semibold text-foreground">
+                        {question?.title || "Loading question..."}
+                      </span>
+                    </p>
+                  </div>
 
-              <div className="mb-6">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <h2 className="text-sm font-semibold text-foreground">
-                    Your answer
-                  </h2>
-                  <span className="text-[12px] text-muted font-medium">
-                    Type here, or extract from a photo above
-                  </span>
-                </div>
-                <textarea
-                  value={answer}
-                  onChange={(e) => setAnswer(e.target.value)}
-                  className="w-full h-64 p-4 border border-border rounded-xl
+                  <HandwritingUpload
+                    userInfo={userInfo}
+                    disabled={isLoading}
+                    onNeedLogin={() => setShowUserModal(true)}
+                    onExtracted={(text) => {
+                      setAnswer(text);
+                      setError('');
+                    }}
+                  />
+
+                  <div className="mb-6">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <h2 className="text-sm font-semibold text-foreground">
+                        Your answer
+                      </h2>
+                      <span className="text-[12px] text-muted font-medium">
+                        Type here, or extract from a photo above
+                      </span>
+                    </div>
+                    <textarea
+                      value={answer}
+                      onChange={(e) => setAnswer(e.target.value)}
+                      className="w-full h-64 p-4 border border-border rounded-xl
                 focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none
                 bg-surface text-foreground placeholder:text-muted/60 transition-shadow"
-                  placeholder="Write your answer here, or upload handwriting and extract text..."
-                  disabled={isLoading}
-                />
-              </div>
-              <div className="flex justify-between items-center gap-4 flex-wrap">
-                <div className="text-sm text-muted">
-                  Word count:{" "}
-                  {answer.split(/\s+/).filter((word) => word.length > 0).length}
-                </div>
-                <button
-                  onClick={handleSubmit}
-                  disabled={
-                    getRemainingSubmissions() <= 0 ||
-                    isLoading ||
-                    answer.trim().length === 0 ||
-                    answer.trim().split(/\s+/).length < 50
-                  }
-                  className={`
+                      placeholder="Write your answer here, or upload handwriting and extract text..."
+                      disabled={isLoading}
+                    />
+                  </div>
+                  <div className="flex justify-between items-center gap-4 flex-wrap">
+                    <div className="text-sm text-muted">
+                      Word count:{" "}
+                      {answer.split(/\s+/).filter((word) => word.length > 0).length}
+                    </div>
+                    <button
+                      onClick={handleSubmit}
+                      disabled={
+                        getRemainingSubmissions() <= 0 ||
+                        isLoading ||
+                        answer.trim().length === 0 ||
+                        answer.trim().split(/\s+/).length < 50
+                      }
+                      className={`
                 flex items-center gap-2
                 ${
                   getRemainingSubmissions() <= 0 ||
@@ -337,59 +381,111 @@ const IELTSWriting = () => {
                 shadow-[var(--shadow-sm)]
                 transition-colors duration-200
               `}
-                >
-                  {isLoading ? (
-                    <>
-                      <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                          fill="none"
-                        />
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                        />
-                      </svg>
-                      <span>Evaluating...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Submit</span>
-                      <FaPaperPlane className="text-sm" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </>
-          )}
+                    >
+                      {isLoading ? (
+                        <>
+                          <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                              fill="none"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                            />
+                          </svg>
+                          <span>Evaluating...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Submit</span>
+                          <FaPaperPlane className="text-sm" />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </>
+              )}
 
-          {error && (
-            <div className="mb-4 mt-4 p-3 bg-red-50 text-red-700 border border-red-100 rounded-xl text-sm">
-              {error}
+              {error && (
+                <div className="mb-4 mt-4 p-3 bg-red-50 text-red-700 border border-red-100 rounded-xl text-sm">
+                  {error}
+                </div>
+              )}
+
+              {response && (
+                <div className="mt-6">
+                  <AssessmentResult data={response} />
+                </div>
+              )}
+
+              {isSubmitted && (
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    className="bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl flex items-center gap-2 font-medium transition-colors"
+                    onClick={resetPractice}
+                  >
+                    <FaArrowLeft />
+                    Write another answer
+                  </button>
+                  <button
+                    type="button"
+                    className="border border-border bg-background hover:bg-surface text-foreground px-4 py-2.5 rounded-xl flex items-center gap-2 font-medium transition-colors"
+                    onClick={() => {
+                      setActiveTab('history');
+                      setHistoryResult(null);
+                    }}
+                  >
+                    <LuHistory />
+                    View history
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
-          {response && (
-            <div className="mt-6">
-              <AssessmentResult data={response} />
-            </div>
-          )}
-
-          {isSubmitted && (
-            <div className="mt-6">
-              <button
-                className="bg-primary hover:bg-primary-hover text-white px-4 py-2.5 rounded-xl flex items-center gap-2 font-medium transition-colors"
-                onClick={() => window.location.reload()}
-              >
-                <FaArrowLeft />
-                Back to Writing Practice
-              </button>
+          {activeTab === 'history' && (
+            <div role="tabpanel">
+              {historyResult ? (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setHistoryResult(null)}
+                    className="inline-flex items-center gap-2 text-sm text-muted hover:text-primary mb-4 transition-colors"
+                  >
+                    <FaArrowLeft className="text-xs" />
+                    Back to history list
+                  </button>
+                  <AssessmentResult data={historyResult} />
+                </div>
+              ) : (
+                <>
+                  <div className="mb-4">
+                    <h2 className="text-base font-semibold text-foreground">
+                      Previous submissions
+                    </h2>
+                    <p className="text-sm text-muted mt-0.5">
+                      Open any attempt to review your feedback and band scores.
+                    </p>
+                  </div>
+                  <WritingHistory
+                    key={userInfo?.phone || 'guest'}
+                    userInfo={userInfo}
+                    embedded
+                    onOpenSubmission={(data) => {
+                      setHistoryResult(data);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                  />
+                </>
+              )}
             </div>
           )}
         </div>

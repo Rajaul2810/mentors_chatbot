@@ -17,6 +17,7 @@ const Navbar = () => {
   }[] = [
     { name: "Home", path: "/", badge: null },
     { name: "Writing", path: "/ielts-writing", badge: "live" },
+    { name: "Improve", path: "/writing-improve", badge: "live" },
     { name: "Speaking", path: "/speaking", badge: "beta" },
     { name: "Listening", path: "#", badge: "soon" },
     { name: "Reading", path: "#", badge: "soon" },

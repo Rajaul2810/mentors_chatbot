@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { LuImagePlus, LuLoader, LuX, LuScanText } from "react-icons/lu";
+import { LuImagePlus, LuLoader, LuScanText, LuX } from "react-icons/lu";
 
 type UserInfo = {
   name: string;
@@ -13,7 +13,7 @@ type Props = {
   userInfo: UserInfo | null;
   disabled?: boolean;
   onExtracted: (text: string) => void;
-  onNeedLogin: () => void;
+  onNeedLogin: () => void; 
 };
 
 const MAX_BYTES = 4.5 * 1024 * 1024;
@@ -99,7 +99,7 @@ const HandwritingUpload: React.FC<Props> = ({
             imageBase64: preview,
             mimeType: preview.slice(5, preview.indexOf(";")),
           }),
-        }
+        },
       );
 
       const data = await res.json();
@@ -114,7 +114,7 @@ const HandwritingUpload: React.FC<Props> = ({
 
       onExtracted(text);
       setSuccessHint(
-        "Text extracted. Please check and edit below, then Submit for evaluation. Photo is not saved."
+        "Text extracted. Please check and edit below, then Submit for evaluation. Photo is not saved.",
       );
     } catch (err) {
       const message =
