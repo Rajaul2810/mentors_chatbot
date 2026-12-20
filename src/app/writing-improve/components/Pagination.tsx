@@ -13,19 +13,11 @@ export default function Pagination({
   totalPages,
   onChange,
 }: PaginationProps) {
-  if (totalPages <= 1) {
-    return (
-      <div className="flex h-9 items-center justify-between gap-3">
-        <p className="text-xs text-[var(--wi-muted)]">All prompts on this page</p>
-      </div>
-    );
-  }
-
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+  const pages = Array.from({ length: Math.max(1, totalPages) }, (_, i) => i + 1);
 
   return (
     <div className="flex items-center justify-between gap-3">
-      <p className="text-xs text-[var(--wi-muted)]">
+      <p className="text-xs text-slate-500">
         Page {page} of {totalPages}
       </p>
       <div className="flex items-center gap-1">
@@ -34,7 +26,7 @@ export default function Pagination({
           aria-label="Previous page"
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--wi-border)] bg-[var(--wi-surface)] text-[var(--wi-muted)] transition enabled:hover:border-[var(--wi-primary)] enabled:hover:text-[var(--wi-primary)] disabled:opacity-40"
+          className="wi-btn-light h-9 w-9 p-0 text-slate-500 disabled:opacity-40"
         >
           <LuChevronLeft className="h-4 w-4" />
         </button>
@@ -43,10 +35,10 @@ export default function Pagination({
             key={p}
             type="button"
             onClick={() => onChange(p)}
-            className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 text-sm transition ${
+            className={`inline-flex h-9 min-w-9 items-center justify-center rounded-xl px-2.5 text-sm transition ${
               p === page
-                ? "bg-[var(--wi-primary)] text-white shadow-[var(--wi-shadow-sm)]"
-                : "border border-[var(--wi-border)] bg-[var(--wi-bg)] text-[var(--wi-muted)] hover:border-[var(--wi-primary)] hover:text-[var(--wi-primary)]"
+                ? "bg-slate-900 text-white shadow-[0_10px_24px_-8px_rgba(15,23,42,0.45)]"
+                : "border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-900"
             }`}
           >
             {p}
@@ -57,7 +49,7 @@ export default function Pagination({
           aria-label="Next page"
           disabled={page >= totalPages}
           onClick={() => onChange(page + 1)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--wi-border)] bg-[var(--wi-surface)] text-[var(--wi-muted)] transition enabled:hover:border-[var(--wi-primary)] enabled:hover:text-[var(--wi-primary)] disabled:opacity-40"
+          className="wi-btn-light h-9 w-9 p-0 text-slate-500 disabled:opacity-40"
         >
           <LuChevronRight className="h-4 w-4" />
         </button>

@@ -13,18 +13,16 @@ export default function MistakeList({ title, titleBn, pairs }: MistakeListProps)
   if (!pairs.length) return null;
 
   return (
-    <section className="rounded-2xl border border-[var(--wi-border)] bg-[var(--wi-surface)] p-4 shadow-[var(--wi-shadow-sm)] sm:p-5">
+    <section className="wi-glass rounded-[24px] p-4 sm:p-5">
       <div className="mb-3">
-        <h3 className="text-base font-semibold text-[var(--wi-fg)]">{title}</h3>
-        {titleBn && (
-          <p className="text-xs text-[var(--wi-muted)]">{titleBn}</p>
-        )}
+        <h3 className="text-base font-semibold text-foreground">{title}</h3>
+        {titleBn && <p className="text-xs text-muted">{titleBn}</p>}
       </div>
       <div className="mb-3 flex flex-wrap gap-2 text-[11px] font-semibold">
-        <span className="rounded-md border border-[var(--wi-danger)]/20 bg-[var(--wi-danger-soft)] px-2 py-0.5 text-[var(--wi-danger)]">
+        <span className="rounded-md border border-danger/20 bg-danger-soft px-2 py-0.5 text-danger">
           Mistake
         </span>
-        <span className="rounded-md border border-[var(--wi-success)]/20 bg-[var(--wi-success-soft)] px-2 py-0.5 text-[var(--wi-success)]">
+        <span className="rounded-md border border-success/20 bg-success-soft px-2 py-0.5 text-success">
           Correct
         </span>
       </div>
@@ -32,21 +30,19 @@ export default function MistakeList({ title, titleBn, pairs }: MistakeListProps)
         {pairs.map((item, index) => (
           <li
             key={`${item.wrong}-${index}`}
-            className="rounded-xl border border-[var(--wi-border-soft)] bg-[var(--wi-surface-muted)] p-3"
+            className="rounded-xl border border-white/80 bg-white/70 p-3"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <span className="flex-1 text-sm font-medium text-[var(--wi-danger)]">
+              <span className="flex-1 text-sm font-medium text-danger">
                 {item.wrong}
               </span>
-              <LuArrowRight className="hidden h-4 w-4 shrink-0 text-[var(--wi-muted)] sm:block" />
-              <span className="flex-1 text-sm font-semibold text-[var(--wi-success)]">
+              <LuArrowRight className="hidden h-4 w-4 shrink-0 text-muted sm:block" />
+              <span className="flex-1 text-sm font-semibold text-success">
                 {item.correct}
               </span>
             </div>
             {item.tip && (
-              <p className="mt-2 text-[11px] text-[var(--wi-muted)]">
-                Tip: {item.tip}
-              </p>
+              <p className="mt-2 text-[11px] text-muted">Tip: {item.tip}</p>
             )}
           </li>
         ))}

@@ -24,4 +24,8 @@ export interface SidebarSelection {
   task: WiTaskKey | null;
 }
 
+export type PromptViewMode = "grid" | "list";
+
 export const PAGE_SIZE = 5;
+
+export const VIEW_MODE_STORAGE_KEY = "wi-prompt-view";

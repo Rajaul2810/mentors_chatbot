@@ -1,16 +1,19 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   LuPanelLeftClose,
   LuPanelLeftOpen,
   LuSparkles,
 } from "react-icons/lu";
-import { wiCssVars } from "../lib/colors";
 import { CATEGORY_NAV, LEVEL_NAV, TASK_NAV } from "../lib/nav-config";
 import { filterQuestions } from "../lib/demo-questions";
-import type { SidebarSelection, WritingQuestion } from "../lib/types";
-import { PAGE_SIZE } from "../lib/types";
+import type {
+  PromptViewMode,
+  SidebarSelection,
+  WritingQuestion,
+} from "../lib/types";
+import { PAGE_SIZE, VIEW_MODE_STORAGE_KEY } from "../lib/types";
 import CategorySidebar from "./CategorySidebar";
 import QuestionList from "./QuestionList";
 import PracticeView from "./PracticeView";
@@ -26,9 +29,22 @@ export default function WritingImproveApp() {
   const [page, setPage] = useState(1);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<PromptViewMode>("grid");
   const [activeQuestion, setActiveQuestion] = useState<WritingQuestion | null>(
     null,
   );
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    if (saved === "grid" || saved === "list") {
+      setViewMode(saved);
+    }
+  }, []);
+
+  const handleViewModeChange = (mode: PromptViewMode) => {
+    setViewMode(mode);
+    window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+  };
 
   const questions = useMemo(
     () =>
@@ -74,16 +90,13 @@ export default function WritingImproveApp() {
     setDesktopSidebarOpen((open) => !open);
 
   return (
-    <div
-      className="flex h-[calc(100vh-4.25rem)] flex-col overflow-hidden bg-[var(--wi-bg)] text-[var(--wi-fg)]"
-      style={wiCssVars as CSSProperties}
-    >
-      <div className="shrink-0 border-b border-[var(--wi-border)] bg-[linear-gradient(135deg,var(--wi-primary-soft)_0%,var(--wi-surface)_48%,var(--wi-accent-soft)_100%)]">
+    <div className="wi-studio relative flex h-[calc(100dvh-4.25rem)] flex-col overflow-hidden text-slate-900">
+      <div className="relative shrink-0 border-b border-slate-200 bg-white">
         <div className="flex w-full items-center justify-between gap-3 px-3 py-3 sm:px-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--wi-border)] bg-[var(--wi-surface)] px-3 text-sm font-medium text-[var(--wi-fg)] shadow-[var(--wi-shadow-sm)] transition hover:border-[var(--wi-primary)] hover:text-[var(--wi-primary)] lg:hidden"
+              className="wi-btn-light h-10 px-3 text-sm lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open sidebar"
               title="Open sidebar"
@@ -94,7 +107,7 @@ export default function WritingImproveApp() {
 
             <button
               type="button"
-              className="hidden h-10 items-center gap-2 rounded-xl border border-[var(--wi-border)] bg-[var(--wi-surface)] px-3 text-sm font-medium text-[var(--wi-fg)] shadow-[var(--wi-shadow-sm)] transition hover:border-[var(--wi-primary)] hover:bg-[var(--wi-primary-soft)] hover:text-[var(--wi-primary)] lg:inline-flex"
+              className="wi-btn-light hidden h-10 px-3 text-sm lg:inline-flex"
               onClick={toggleDesktopSidebar}
               aria-label={
                 desktopSidebarOpen ? "Close sidebar" : "Open sidebar"
@@ -111,24 +124,24 @@ export default function WritingImproveApp() {
             </button>
 
             <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--wi-primary)]">
+              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-teal-700">
                 <LuSparkles className="h-3.5 w-3.5" />
                 Practice studio
               </p>
-              <p className="truncate text-sm text-[var(--wi-muted)]">
+              <p className="truncate text-sm text-slate-500">
                 General & IELTS writing paths in one place
               </p>
             </div>
           </div>
           {!activeQuestion && (
-            <p className="hidden text-xs text-[var(--wi-muted)] sm:block">
+            <p className="hidden text-xs text-slate-500 sm:block">
               Demo prompts · demo feedback ready
             </p>
           )}
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
         <CategorySidebar
           selection={selection}
           onSelect={handleSelect}
@@ -155,6 +168,8 @@ export default function WritingImproveApp() {
               onSelect={setActiveQuestion}
               heading={heading}
               subheading={subheading}
+              viewMode={viewMode}
+              onViewModeChange={handleViewModeChange}
             />
           )}
         </main>

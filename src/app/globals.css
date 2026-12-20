@@ -5,12 +5,18 @@
   --foreground: #0b1f33;
   --muted: #3d5a73;
   --surface: #ffffff;
+  --surface-muted: #f5f8fc;
   --border: #c5d0dc;
+  --border-soft: #e2e8f0;
   --primary: #154f9c;
   --primary-hover: #113f7c;
   --primary-soft: #dbe8f8;
   --accent: #9a3412;
   --accent-soft: #ffedd5;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --success: #065f46;
+  --success-soft: #a7f3d0;
   --listening: #0369a1;
   --listening-soft: #e0f2fe;
   --reading: #0f766e;
@@ -23,6 +29,20 @@
   --live-soft: #a7f3d0;
   --soon: #475569;
   --soon-soft: #e2e8f0;
+  --academic: #15803d;
+  --academic-soft: #dcfce7;
+  --business: #9a3412;
+  --business-soft: #ffedd5;
+  --medical: #0f766e;
+  --medical-soft: #ccfbf1;
+  --ielts: #5b21b6;
+  --ielts-soft: #ede9fe;
+  --beginner: #0369a1;
+  --beginner-soft: #e0f2fe;
+  --intermediate: #b45309;
+  --intermediate-soft: #fef3c7;
+  --advanced: #9f1239;
+  --advanced-soft: #ffe4e6;
   --shadow-sm: 0 1px 3px rgba(11, 31, 51, 0.07);
   --shadow-md: 0 10px 28px rgba(11, 31, 51, 0.1);
 }
@@ -32,12 +52,18 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
   --color-listening: var(--listening);
   --color-listening-soft: var(--listening-soft);
   --color-reading: var(--reading);
@@ -50,6 +76,20 @@
   --color-live-soft: var(--live-soft);
   --color-soon: var(--soon);
   --color-soon-soft: var(--soon-soft);
+  --color-academic: var(--academic);
+  --color-academic-soft: var(--academic-soft);
+  --color-business: var(--business);
+  --color-business-soft: var(--business-soft);
+  --color-medical: var(--medical);
+  --color-medical-soft: var(--medical-soft);
+  --color-ielts: var(--ielts);
+  --color-ielts-soft: var(--ielts-soft);
+  --color-beginner: var(--beginner);
+  --color-beginner-soft: var(--beginner-soft);
+  --color-intermediate: var(--intermediate);
+  --color-intermediate-soft: var(--intermediate-soft);
+  --color-advanced: var(--advanced);
+  --color-advanced-soft: var(--advanced-soft);
   --font-sans: var(--font-dm-sans);
   --font-display: var(--font-fraunces);
 }
@@ -115,4 +155,177 @@ body {
     linear-gradient(rgba(21, 79, 156, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(21, 79, 156, 0.05) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+/* Writing Improve studio — liquid glass language from Mentors Grammar */
+body:has(.wi-studio) footer {
+  display: none;
+}
+
+@layer components {
+.wi-studio {
+  position: relative;
+  color: #0f172a;
+  background-color: #f4f6f8;
+}
+
+.wi-studio,
+.wi-studio *:not(.rounded-xs) {
+  border-radius: 0 !important;
+}
+
+.wi-studio .rounded-xs {
+  border-radius: 0.125rem !important;
+}
+
+.wi-glass {
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px -12px rgba(15, 118, 110, 0.14);
+  backdrop-filter: blur(24px);
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.wi-glass-strong {
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 18px 40px -16px rgba(15, 118, 110, 0.18);
+  backdrop-filter: blur(28px);
+}
+
+.wi-glass-hover {
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.wi-glass-hover:hover {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.wi-tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 18px -8px rgba(13, 148, 136, 0.4);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wi-tile-academic {
+  background-image: linear-gradient(135deg, #4ade80, #15803d);
+}
+
+.wi-tile-business {
+  background-image: linear-gradient(135deg, #fcd34d, #d97706);
+}
+
+.wi-tile-medical {
+  background-image: linear-gradient(135deg, #6ee7b7, #059669);
+}
+
+.wi-tile-ielts {
+  background-image: linear-gradient(135deg, #7dd3fc, #0284c7);
+}
+
+.wi-tile-beginner {
+  background-image: linear-gradient(135deg, #7dd3fc, #0369a1);
+}
+
+.wi-tile-intermediate {
+  background-image: linear-gradient(135deg, #fcd34d, #d97706);
+}
+
+.wi-tile-advanced {
+  background-image: linear-gradient(135deg, #fda4af, #e11d48);
+}
+
+.group:hover .wi-tile-pop {
+  transform: rotate(-6deg) scale(1.1);
+}
+
+.wi-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: #0f172a;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.45);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.wi-btn-dark:hover {
+  background: #1e293b;
+}
+
+.wi-btn-dark:active {
+  transform: scale(0.98);
+}
+
+.wi-btn-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.82);
+  color: #1e293b;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    color 0.2s ease;
+}
+
+.wi-btn-light:hover {
+  background: #fff;
+}
+
+.wi-btn-light:active {
+  transform: scale(0.98);
+}
+}
+
+.wi-gradient-text {
+  background-image: linear-gradient(90deg, #0f766e, #0d9488, #0284c7);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: wi-gradient-x 8s ease infinite;
+}
+
+@keyframes wi-gradient-x {
+  0%,
+  100% {
+    background-position: 0 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wi-gradient-text,
+  .wi-glass-hover,
+  .wi-tile,
+  .group:hover .wi-tile-pop {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
 }

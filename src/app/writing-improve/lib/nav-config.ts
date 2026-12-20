@@ -11,23 +11,31 @@ import {
   LuFileText,
 } from "react-icons/lu";
 import type { WiCategoryKey, WiLevelKey, WiTaskKey } from "./colors";
-import { wiColors } from "./colors";
+import {
+  CATEGORY_ACTIVE_BAR,
+  CATEGORY_ICON_WRAP,
+  CATEGORY_LABELS,
+  LEVEL_ACTIVE,
+  LEVEL_LABELS,
+  LEVEL_TILE,
+  TASK_LABELS,
+} from "./colors";
 
 export interface CategoryNavItem {
   key: WiCategoryKey;
   label: string;
   description: string;
   icon: IconType;
-  colorVar: string;
-  softVar: string;
+  iconWrap: string;
+  activeBar: string;
 }
 
 export interface LevelNavItem {
   key: WiLevelKey;
   label: string;
   icon: IconType;
-  colorVar: string;
-  softVar: string;
+  activeClass: string;
+  tileClass: string;
 }
 
 export interface TaskNavItem {
@@ -40,72 +48,72 @@ export interface TaskNavItem {
 export const CATEGORY_NAV: CategoryNavItem[] = [
   {
     key: "academic",
-    label: wiColors.category.academic.label,
+    label: CATEGORY_LABELS.academic,
     description: "Essays, research & campus writing",
     icon: LuGraduationCap,
-    colorVar: "var(--wi-cat-academic)",
-    softVar: "var(--wi-cat-academic-soft)",
+    iconWrap: CATEGORY_ICON_WRAP.academic,
+    activeBar: CATEGORY_ACTIVE_BAR.academic,
   },
   {
     key: "business",
-    label: wiColors.category.business.label,
+    label: CATEGORY_LABELS.business,
     description: "Email, memos & workplace prose",
     icon: LuBriefcase,
-    colorVar: "var(--wi-cat-business)",
-    softVar: "var(--wi-cat-business-soft)",
+    iconWrap: CATEGORY_ICON_WRAP.business,
+    activeBar: CATEGORY_ACTIVE_BAR.business,
   },
   {
     key: "medical",
-    label: wiColors.category.medical.label,
+    label: CATEGORY_LABELS.medical,
     description: "Clinical notes & patient writing",
     icon: LuHeartPulse,
-    colorVar: "var(--wi-cat-medical)",
-    softVar: "var(--wi-cat-medical-soft)",
+    iconWrap: CATEGORY_ICON_WRAP.medical,
+    activeBar: CATEGORY_ACTIVE_BAR.medical,
   },
   {
     key: "ielts",
-    label: wiColors.category.ielts.label,
+    label: CATEGORY_LABELS.ielts,
     description: "Task 1 charts & Task 2 essays",
     icon: LuAward,
-    colorVar: "var(--wi-cat-ielts)",
-    softVar: "var(--wi-cat-ielts-soft)",
+    iconWrap: CATEGORY_ICON_WRAP.ielts,
+    activeBar: CATEGORY_ACTIVE_BAR.ielts,
   },
 ];
 
 export const LEVEL_NAV: LevelNavItem[] = [
   {
     key: "beginner",
-    label: wiColors.level.beginner.label,
+    label: LEVEL_LABELS.beginner,
     icon: LuSprout,
-    colorVar: "var(--wi-lvl-beginner)",
-    softVar: "var(--wi-lvl-beginner-soft)",
+    activeClass: LEVEL_ACTIVE.beginner,
+    tileClass: LEVEL_TILE.beginner,
   },
   {
     key: "intermediate",
-    label: wiColors.level.intermediate.label,
+    label: LEVEL_LABELS.intermediate,
     icon: LuTrendingUp,
-    colorVar: "var(--wi-lvl-intermediate)",
-    softVar: "var(--wi-lvl-intermediate-soft)",
+    activeClass: LEVEL_ACTIVE.intermediate,
+    tileClass: LEVEL_TILE.intermediate,
   },
   {
     key: "advanced",
-    label: wiColors.level.advanced.label,
+    label: LEVEL_LABELS.advanced,
     icon: LuRocket,
-    colorVar: "var(--wi-lvl-advanced)",
-    softVar: "var(--wi-lvl-advanced-soft)",
+    activeClass: LEVEL_ACTIVE.advanced,
+    tileClass: LEVEL_TILE.advanced,
   },
 ];
 
 export const TASK_NAV: TaskNavItem[] = [
   {
     key: "task1",
-    label: wiColors.task.task1.label,
+    label: TASK_LABELS.task1,
     description: "Graphs, maps & processes",
     icon: LuChartBar,
   },
   {
     key: "task2",
-    label: wiColors.task.task2.label,
+    label: TASK_LABELS.task2,
     description: "Opinion & discussion essays",
     icon: LuFileText,
   },
